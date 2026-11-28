@@ -16,13 +16,11 @@ export interface RailProduct {
 
 /** A row of product cards. Hidden when there's nothing to show. */
 export function ProductRail({
-  number,
   title,
   intro,
   link,
   products,
 }: {
-  number: string;
   title: string;
   intro?: string;
   link?: { label: string; href: string };
@@ -31,9 +29,9 @@ export function ProductRail({
   if (!products.length) return null;
   return (
     <section className={`${WRAP} pb-14 md:pb-20`}>
-      <SectionHead number={number} title={title} intro={intro} link={link} />
+      <SectionHead title={title} intro={intro} link={link} />
       <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-4">
-        {products.slice(0, 8).map((p) => (
+        {products.slice(0, 4).map((p) => (
           <ProductCard
             key={p.id}
             id={p.id}

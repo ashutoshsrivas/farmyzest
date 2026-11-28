@@ -15,7 +15,7 @@ import { RichText1 } from "@/components/sections/RichText1";
 import { VideoReels1 } from "@/components/sections/VideoReels1";
 import type { VideoReelItem } from "@/lib/home-sections";
 import { CATEGORY_IMAGES, PLACEHOLDER } from "@/lib/placeholder-images";
-import { getSegment, getQuickNav } from "@/lib/segment-server";
+import { getSegment } from "@/lib/segment-server";
 import { toDbSegment, type Segment } from "@/lib/segment";
 import { COMPANY_ESTABLISHED } from "@/lib/company";
 import { getStoreContact } from "@/lib/contact";
@@ -283,9 +283,8 @@ async function railProducts(segment: Segment): Promise<{ products: RailProduct[]
 }
 
 async function DefaultHome() {
-  const [segment, quickNav, contact, needs, settings, content] = await Promise.all([
+  const [segment, contact, needs, settings, content] = await Promise.all([
     getSegment(),
-    getQuickNav(),
     getStoreContact(),
     getShopNeeds(),
     readStoreSettings(),
@@ -312,45 +311,39 @@ async function DefaultHome() {
 
   const years = new Date().getFullYear() - COMPANY_ESTABLISHED;
 
-  // Section numbers follow what is actually on the page.
-  let n = 0;
-  const next = () => String(++n).padStart(2, "0");
   const railTitle = rail.curated
     ? segment === "farm" ? content.products.farmTitle : content.products.gardenTitle
     : content.products.newTitle;
 
-  const needNumber = needs.length > 0 ? next() : "";
   const intro = <Intro content={content.intro} departments={depts.length} categories={categoryCount} years={years} />;
   const mosaic = (
     <CategoryMosaic
-      number={next()}
       segment={segment}
       title={content.catalogue.title}
       linkLabel={content.catalogue.linkLabel}
       departments={depts.map((d) => ({ ...d, image: d.imageUrl ?? CATEGORY_IMAGES[d.slug] ?? null }))}
     />
   );
-  const sow = <SowThisMonth number={next()} content={content.sowing} />;
+  const sow = <SowThisMonth content={content.sowing} />;
   const products =
     rail.products.length > 0 ? (
       <ProductRail
-        number={next()}
         title={railTitle}
         link={{ label: segment === "farm" ? "Shop Farm" : "Shop Garden", href: `/shop?segment=${segment}` }}
         products={rail.products}
       />
     ) : null;
-  const heritage = <HeritageBand number={next()} years={years} content={content.heritage} />;
-  const notes = content.notes.items.length ? <FieldNotes number={next()} content={content.notes} /> : null;
-  const ask = <AskUs number={next()} contact={contact} content={content.ask} />;
+  const heritage = <HeritageBand content={content.heritage} />;
+  const notes = content.notes.items.length ? <FieldNotes content={content.notes} /> : null;
+  const ask = <AskUs contact={contact} content={content.ask} />;
 
   if (!garden) {
     return (
       <>
-        <HeroSplit segment={segment} quickNav={quickNav} panels={content.panels} />
+        <HeroSplit segment={segment} panels={content.panels} />
         {needs.length > 0 && (
           <div className="pt-16 md:pt-24">
-            <NeedRow number={needNumber} needs={needs} title={content.shopByNeed.title} intro={content.shopByNeed.intro} />
+            <NeedRow needs={needs} title={content.shopByNeed.title} intro={content.shopByNeed.intro} />
           </div>
         )}
         {intro}
@@ -383,14 +376,14 @@ async function DefaultHome() {
           style={{ background: MEADOW, top: "var(--garden-overlap)" }}
           aria-hidden="true"
         />
-        {needs.length > 0 ? <NeedRow number={needNumber} needs={needs} title={content.shopByNeed.title} intro={content.shopByNeed.intro} tone="dark" /> : <div className="h-[42vh]" />}
+        {needs.length > 0 ? <NeedRow needs={needs} title={content.shopByNeed.title} intro={content.shopByNeed.intro} tone="dark" /> : <div className="h-[42vh]" />}
         {/* Meadow edge: green above a rolling curve, page texture below it. */}
         <svg viewBox="0 0 1600 90" preserveAspectRatio="none" aria-hidden="true" className="mt-auto block h-12 w-full shrink-0 md:h-20">
           <path d="M0 0 L1600 0 L1600 40 C 1340 0, 1060 70, 800 38 S 260 6, 0 46 Z" fill={MEADOW} />
         </svg>
       </div>
       {intro}
-      <HeroSplit segment={segment} quickNav={quickNav} panels={content.panels} />
+      <HeroSplit segment={segment} panels={content.panels} />
       <div className="pt-16 md:pt-24">{mosaic}</div>
       {sow}
       {products}

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Search, ShoppingBag, User, Menu, X, Heart, Star, ChevronDown, Phone, MessageCircle } from "lucide-react";
+import { Search, ShoppingBag, User, Menu, X, Heart, Star, ChevronDown, MessageCircle } from "lucide-react";
 import { useCartStore } from "@/lib/store";
 import { useWishlist } from "@/lib/wishlist";
 import { useState, useEffect } from "react";
@@ -9,7 +9,6 @@ import { useSession } from "next-auth/react";
 import { SearchOverlay } from "./SearchOverlay";
 import { SegmentSwitch } from "@/components/segment/SegmentSwitch";
 import { useSegment } from "@/components/segment/SegmentProvider";
-import { COMPANY_ESTABLISHED } from "@/lib/company";
 import type { QuickNavItem, Segment } from "@/lib/segment";
 
 interface NavCategory {
@@ -53,7 +52,7 @@ function Logo({ onClick }: { onClick?: () => void }) {
   return (
     <Link href="/" onClick={onClick} className="flex flex-col leading-none text-charcoal shrink-0">
       <span className="font-serif text-[1.45rem] md:text-[1.6rem] font-semibold tracking-[-0.01em]">Farmyzest</span>
-      <span className="cat-label !text-[0.62rem] text-stone mt-1">Nidhi Enterprises · Est. {COMPANY_ESTABLISHED}</span>
+      <span className="mt-0.5 text-[0.7rem] font-medium tracking-[0.02em] text-stone">by Nidhi Enterprises</span>
     </Link>
   );
 }
@@ -113,33 +112,6 @@ export function Header1({
 
   return (
     <>
-      {/* Utility strip — scrolls away; the header below stays pinned. */}
-      <div className="relative z-50 bg-moss text-bone/85">
-        <div className="mx-auto max-w-[var(--w-content)] px-4 sm:px-6 lg:px-10 h-8 flex items-center justify-between gap-4">
-          <p className="cat-label !text-[0.68rem] truncate">Trusted by growers since {COMPANY_ESTABLISHED}</p>
-          <div className="hidden sm:flex items-center gap-5 text-[13px]">
-            {contact.whatsapp && (
-              <a
-                href={`https://wa.me/${contact.whatsapp}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 hover:text-bone"
-              >
-                <MessageCircle className="w-3.5 h-3.5" strokeWidth={1.75} /> WhatsApp
-              </a>
-            )}
-            {contact.phone && contact.phoneHref && (
-              <a href={contact.phoneHref} className="inline-flex items-center gap-1.5 hover:text-bone">
-                <Phone className="w-3.5 h-3.5" strokeWidth={1.75} /> {contact.phone}
-              </a>
-            )}
-            <Link href="/contact" className="hover:text-bone">
-              Help
-            </Link>
-          </div>
-        </div>
-      </div>
-
       <header
         className="glass-bar sticky top-0 z-50 border-b border-white/50 animate-fade-in"
         onMouseLeave={() => setMegaOpen(false)}
@@ -225,7 +197,6 @@ export function Header1({
               All departments
               <ChevronDown className={`w-4 h-4 transition-transform ${megaOpen ? "rotate-180" : ""}`} strokeWidth={1.5} />
             </button>
-            <span className="h-5 w-px bg-rule shrink-0" aria-hidden="true" />
             {segmentLinks.map((c) => (
               <Link key={c.slug} href={`/shop?category=${c.slug}`} onMouseEnter={() => setMegaOpen(false)} className={navItem}>
                 {c.name}
@@ -249,8 +220,11 @@ export function Header1({
               </Link>
             ))}
             <span className="ml-auto hidden xl:block" />
-            <Link href="/about" onMouseEnter={() => setMegaOpen(false)} className={`${navItem} text-stone hidden xl:inline`}>
+            <Link href="/about" onMouseEnter={() => setMegaOpen(false)} className={`${navItem} !font-normal text-stone hidden xl:inline`}>
               Our story
+            </Link>
+            <Link href="/contact" onMouseEnter={() => setMegaOpen(false)} className={`${navItem} !font-normal text-stone hidden xl:inline`}>
+              Help
             </Link>
           </nav>
         </div>

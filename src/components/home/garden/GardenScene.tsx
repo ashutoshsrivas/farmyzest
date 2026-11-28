@@ -56,7 +56,7 @@ function Cloud({ x, y, s = 1, className = "" }: { x: number; y: number; s?: numb
 function TreeLine() {
   const r = rng(17);
   const trees: React.ReactNode[] = [];
-  for (let x = -20; x < W + 40; x += 26 + r() * 30) {
+  for (let x = -20; x < W + 40; x += 62 + r() * 58) {
     const y = f2(x) + 6;
     const big = r() > 0.55;
     if (r() > 0.45) {
@@ -83,22 +83,22 @@ function TreeLine() {
 function Beds() {
   // Curved vegetable beds: alternating soil and crop rows following the field.
   const rows: React.ReactNode[] = [];
-  for (let i = 0; i < 7; i++) {
-    const off = 18 + i * 14;
+  for (let i = 0; i < 4; i++) {
+    const off = 22 + i * 20;
     const d = (dy: number) => {
       let s = `M0 ${(f3(0) + dy).toFixed(1)}`;
       for (let x = 40; x <= W; x += 40) s += ` L${x} ${(f3(x) + dy).toFixed(1)}`;
       return s;
     };
-    rows.push(<path key={`soil${i}`} d={d(off)} stroke="#7A5C40" strokeWidth={5 + i * 1.6} fill="none" opacity=".85" />);
-    rows.push(<path key={`crop${i}`} d={d(off - 6 - i * 0.6)} stroke="#8DB46E" strokeWidth={2 + i} strokeDasharray={`${6 + i * 2} ${5 + i}`} fill="none" />);
+    rows.push(<path key={`soil${i}`} d={d(off)} stroke="#8A6C50" strokeWidth={5 + i * 1.6} fill="none" opacity=".45" />);
+    rows.push(<path key={`crop${i}`} d={d(off - 7 - i * 0.6)} stroke="#86AD6A" strokeWidth={2 + i} strokeDasharray={`${8 + i * 2} ${8 + i}`} fill="none" opacity=".8" />);
   }
   return <g>{rows}</g>;
 }
 
 function Orchard() {
   const r = rng(29);
-  const spots = [470, 620, 1760, 1910, 140, 2260];
+  const spots = [520, 1850, 160, 2240];
   return (
     <g>
       {spots.map((x, i) => {
@@ -109,7 +109,7 @@ function Orchard() {
             <rect x={x - 4} y={y - rr * 1.1} width="8" height={rr * 1.1} fill="#5A4232" />
             <circle cx={x} cy={y - rr * 1.6} r={rr} fill="#3F6A3F" />
             <circle cx={x + rr * 0.45} cy={y - rr * 1.35} r={rr * 0.6} fill="#4F7E4D" />
-            {Array.from({ length: 7 }).map((_, k) => (
+            {Array.from({ length: 4 }).map((_, k) => (
               <circle key={k} cx={x - rr * 0.6 + r() * rr * 1.3} cy={y - rr * 2.1 + r() * rr * 1.1} r="5.5" fill={k % 3 ? "#E9A33A" : "#D9822B"} />
             ))}
           </g>
@@ -122,7 +122,7 @@ function Orchard() {
 function Meadow() {
   const r = rng(43);
   const flowers: React.ReactNode[] = [];
-  for (let i = 0; i < 110; i++) {
+  for (let i = 0; i < 36; i++) {
     const x = r() * W;
     const y = f4(x) + 14 + r() * 120;
     const c = ["#F2C14E", "#FBF8F2", "#E07A3C", "#F2C14E", "#D4577A"][Math.floor(r() * 5)];
@@ -133,34 +133,9 @@ function Meadow() {
       </g>
     );
   }
-  // A short fence with a climber on it.
-  const fence: React.ReactNode[] = [];
-  for (let k = 0; k < 9; k++) {
-    const x = 1460 + k * 28;
-    const y = f4(x) + 6;
-    fence.push(<rect key={`p${k}`} x={x} y={y - 46} width="7" height="50" rx="2" fill="#B08A5E" />);
-  }
-  const fx0 = 1460;
-  const fx1 = 1460 + 8 * 28 + 7;
   return (
     <g>
       {flowers}
-      <g>
-        {fence}
-        <path d={`M${fx0} ${f4(fx0) - 30} L${fx1} ${f4(fx1) - 30}`} stroke="#9A7650" strokeWidth="5" />
-        <path d={`M${fx0} ${f4(fx0) - 14} L${fx1} ${f4(fx1) - 14}`} stroke="#9A7650" strokeWidth="5" />
-        <path d={`M${fx0 + 4} ${f4(fx0) - 2} C ${fx0 + 60} ${f4(fx0) - 60}, ${fx0 + 120} ${f4(fx0) + 10}, ${fx0 + 170} ${f4(fx0) - 44} S ${fx1} ${f4(fx1) - 20}, ${fx1 + 10} ${f4(fx1) - 50}`} stroke="#3F6A3F" strokeWidth="3" fill="none" />
-        {[0.12, 0.3, 0.5, 0.66, 0.85].map((t, k) => {
-          const x = fx0 + (fx1 - fx0) * t;
-          const y = f4(x) - 30 - (k % 2) * 16;
-          return (
-            <g key={k}>
-              <ellipse cx={x} cy={y} rx="11" ry="6" fill="#5E8A4E" transform={`rotate(${k % 2 ? 30 : -30} ${x} ${y})`} />
-              {k % 2 === 0 && <circle cx={x + 8} cy={y + 9} r="6" fill="#C4472E" />}
-            </g>
-          );
-        })}
-      </g>
     </g>
   );
 }
@@ -251,9 +226,9 @@ export function GardenScene({ content }: { content: { eyebrow: string; headline:
   }, []);
 
   return (
-    // Pulled up by the utility strip + header height (139px phone, 154px desktop)
-    // so the sky sits behind the glass header.
-    <section ref={outer} className="garden-scene relative -mt-[139px] h-[175vh] md:-mt-[154px] md:h-[195vh]" aria-label="Farmyzest garden">
+    // Pulled up by the header height (113px phone, 122px desktop) so the sky
+    // sits behind the glass header.
+    <section ref={outer} className="garden-scene relative -mt-[113px] h-[175vh] md:-mt-[122px] md:h-[195vh]" aria-label="Farmyzest garden">
       <div ref={scene} className="sticky top-0 h-[100svh] overflow-hidden bg-[#D4E6D6]">
         {/* Sun + clouds */}
         <Layer speed={0.06}>
@@ -264,18 +239,12 @@ export function GardenScene({ content }: { content: { eyebrow: string; headline:
             </g>
             <circle cx="1200" cy="250" r="74" fill="#FBF8F2" />
             <g fill="#FBF8F2">
-              <Cloud x={520} y={190} s={1.1} className="cloud-drift" />
-              <Cloud x={60} y={260} s={0.8} className="cloud-drift cloud-drift-slow" />
+              <Cloud x={560} y={200} s={1} className="cloud-drift" />
               <Cloud x={1580} y={150} s={0.9} className="cloud-drift cloud-drift-slow" />
-              <Cloud x={1820} y={300} s={0.7} className="cloud-drift" />
-              <Cloud x={2200} y={180} s={0.9} className="cloud-drift" />
-              <Cloud x={820} y={330} s={0.6} className="cloud-drift cloud-drift-slow" />
+
+              <Cloud x={2050} y={260} s={0.75} className="cloud-drift" />
             </g>
-            <g className="birds" stroke="#3F5A3F" strokeWidth="2.2" fill="none" strokeLinecap="round">
-              <path d="M0 0 q7 -7 14 0 q7 -7 14 0" transform="translate(960 200)" />
-              <path d="M0 0 q5 -5 10 0 q5 -5 10 0" transform="translate(1000 222)" />
-              <path d="M0 0 q6 -6 12 0 q6 -6 12 0" transform="translate(930 232)" />
-            </g>
+
           </Svg>
         </Layer>
 

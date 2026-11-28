@@ -6,14 +6,14 @@ import { Reveal } from "./Reveal";
 import { SectionHead, WRAP } from "./ui";
 
 /** Short, practical buying notes with a photo each. */
-export function FieldNotes({ number, content }: { number: string; content: HomeContent["notes"] }) {
+export function FieldNotes({ content }: { content: HomeContent["notes"] }) {
   if (!content.items.length) return null;
   return (
     <section className={`${WRAP} py-16 md:py-24`}>
-      <SectionHead number={number} title={content.title} intro={content.intro} />
+      <SectionHead title={content.title} intro={content.intro} />
       <div className="grid gap-6 md:grid-cols-3">
         {content.items.map((n, i) => (
-          <Reveal as="article" key={`${i}-${n.title}`} delay={i * 120} className="lift group flex flex-col bg-bone">
+          <Reveal as="article" key={`${i}-${n.title}`} delay={i * 120} className="lift group flex flex-col overflow-hidden rounded-2xl bg-bone">
             <div className="relative aspect-[16/10] overflow-hidden bg-sand">
               {n.image && (
                 <Photo
@@ -24,9 +24,8 @@ export function FieldNotes({ number, content }: { number: string; content: HomeC
                   className="object-cover transition-transform duration-[1.2s] ease-[var(--ease-calm)] group-hover:scale-[1.06]"
                 />
               )}
-              <span className="absolute left-3 top-3 bg-bone px-2 py-1 font-mono text-xs text-charcoal">Note {String(i + 1).padStart(2, "0")}</span>
             </div>
-            <div className="flex flex-1 flex-col gap-3 border-x border-b border-rule p-5 md:p-6">
+            <div className="flex flex-1 flex-col gap-3 p-6 md:p-7">
               <h3 className="font-serif text-[1.5rem] leading-tight">{n.title}</h3>
               <p className="text-base leading-relaxed text-charcoal/85">{n.body}</p>
               {n.href && n.linkLabel && (

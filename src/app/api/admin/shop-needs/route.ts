@@ -26,15 +26,19 @@ const imageUrl = z
   .refine((v) => v === "" || v.startsWith("/") || /^https:\/\//i.test(v), "Image must be an https:// URL or a /path")
   .transform((v) => (v === "" ? null : v));
 
-const createSchema = z.object({
+const fields = {
   title: z.string().trim().min(1, "Title is required").max(60),
-  body: z.string().trim().max(120).default(""),
+  body: z.string().trim().max(120),
   href,
   imageUrl: imageUrl.optional().nullable(),
   enabled: z.boolean().optional(),
-});
+};
 
-const updateSchema = createSchema.partial().extend({ id: z.string().min(1) });
+const createSchema = z.object({ ...fields, body: fields.body.default("") });
+
+// No defaults here: a partial update (e.g. hide/show) must leave the other
+// fields exactly as they are.
+const updateSchema = z.object(fields).partial().extend({ id: z.string().min(1) });
 
 export async function GET() {
   if (!(await requireAdmin())) return unauthorized();

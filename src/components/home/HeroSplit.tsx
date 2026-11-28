@@ -1,9 +1,8 @@
 import { Photo } from "./Photo";
 import { ArrowRight } from "lucide-react";
 import { SegmentLink } from "@/components/segment/SegmentLink";
-import { Seal } from "./Botanicals";
 import type { HomeContent } from "@/lib/home-content";
-import type { QuickNavItem, Segment } from "@/lib/segment";
+import type { Segment } from "@/lib/segment";
 
 /**
  * Full-bleed opener: Garden and Farm as two photo panels. Hovering one widens
@@ -11,11 +10,9 @@ import type { QuickNavItem, Segment } from "@/lib/segment";
  */
 export function HeroSplit({
   segment,
-  quickNav,
   panels,
 }: {
   segment: Segment;
-  quickNav: Record<Segment, QuickNavItem[]>;
   panels: HomeContent["panels"];
 }) {
   const order: Segment[] = segment === "farm" ? ["farm", "garden"] : ["garden", "farm"];
@@ -24,7 +21,6 @@ export function HeroSplit({
       <div className="hero-split flex flex-col md:flex-row md:h-[min(84svh,820px)] md:min-h-[560px]">
         {order.map((seg, idx) => {
           const h = panels[seg];
-          const active = seg === segment;
           return (
             <div
               key={seg}
@@ -50,12 +46,13 @@ export function HeroSplit({
               </SegmentLink>
 
               <div className="pointer-events-none relative z-20 flex flex-1 flex-col justify-end p-6 pb-8 sm:p-10 lg:p-14 text-bone [text-shadow:0_1px_18px_rgba(10,14,9,0.45)]">
-                <div className="flex items-center gap-3 rise" style={{ animationDelay: `${200 + idx * 150}ms` }}>
-                  <span className="cat-label bg-seg-ink px-2.5 py-1 text-bone">{h.kicker}</span>
-                  {active && <span className="cat-label !text-[0.66rem] text-bone/75">You&apos;re browsing</span>}
-                </div>
+                {h.kicker && (
+                  <p className="cat-label text-bone/80 rise" style={{ animationDelay: `${200 + idx * 150}ms` }}>
+                    {h.kicker}
+                  </p>
+                )}
                 <h2
-                  className="rise mt-4 max-w-[13ch] font-serif text-[2.6rem] leading-[0.98] tracking-[-0.025em] sm:text-[3.4rem] lg:text-[4.4rem] text-balance"
+                  className="rise mt-4 max-w-[14ch] font-serif text-[2.4rem] leading-[1.02] tracking-[-0.025em] sm:text-[3.1rem] lg:text-[3.8rem] text-balance"
                   style={{ animationDelay: `${350 + idx * 150}ms` }}
                 >
                   {h.headline}
@@ -63,26 +60,11 @@ export function HeroSplit({
                 <p className="rise mt-4 max-w-[40ch] text-[17px] text-bone/85" style={{ animationDelay: `${500 + idx * 150}ms` }}>
                   {h.body}
                 </p>
-                {quickNav[seg].length > 0 && (
-                  <ul className="rise pointer-events-auto mt-6 flex flex-wrap gap-2" style={{ animationDelay: `${650 + idx * 150}ms` }}>
-                    {quickNav[seg].map((c) => (
-                      <li key={c.slug}>
-                        <SegmentLink
-                          segment={seg}
-                          href={`/shop?category=${c.slug}`}
-                          className="inline-flex min-h-10 items-center border border-bone/40 bg-[#121810]/30 px-3.5 text-sm text-bone backdrop-blur-[2px] transition-colors hover:bg-bone hover:text-charcoal"
-                        >
-                          {c.name}
-                        </SegmentLink>
-                      </li>
-                    ))}
-                  </ul>
-                )}
                 <span
                   className="rise mt-7 inline-flex w-fit items-center gap-3 text-[15px] font-medium"
                   style={{ animationDelay: `${800 + idx * 150}ms` }}
                 >
-                  <span className="inline-flex h-12 items-center bg-bone px-6 text-charcoal transition-colors group-hover:bg-seg-ink group-hover:text-bone">
+                  <span className="inline-flex h-12 items-center rounded-full bg-bone px-7 text-charcoal transition-colors group-hover:bg-seg-ink group-hover:text-bone">
                     {h.cta}
                   </span>
                   <ArrowRight className="h-5 w-5 transition-transform duration-500 group-hover:translate-x-1.5" strokeWidth={1.5} />
@@ -91,9 +73,6 @@ export function HeroSplit({
             </div>
           );
         })}
-      </div>
-      <div className="pointer-events-none absolute left-1/2 top-8 z-30 hidden -translate-x-1/2 xl:block">
-        <Seal className="shadow-[0_0_0_6px_rgba(251,248,242,0.22)]" />
       </div>
     </section>
   );

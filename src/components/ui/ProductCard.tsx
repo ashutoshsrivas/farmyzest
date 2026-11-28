@@ -213,7 +213,7 @@ export function ProductCard({
       <div className="group block">
         {/* Image with hover overlay */}
         <div
-          className="relative aspect-[4/5] overflow-hidden bg-sand"
+          className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-sand"
           onMouseEnter={onCardEnter}
           onMouseLeave={onCardLeave}
         >

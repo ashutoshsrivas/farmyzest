@@ -433,11 +433,6 @@ input[type="number"] {
 }
 .sun-glow { transform-box: fill-box; transform-origin: center; animation: sun-glow 6s ease-in-out infinite alternate; }
 
-@keyframes birds-fly {
-  from { transform: translate(-700px, 40px); }
-  to { transform: translate(1300px, -60px); }
-}
-.birds { animation: birds-fly 34s linear infinite; }
 
 @keyframes scroll-hint {
   0%, 100% { transform: translateY(0); }
@@ -460,7 +455,7 @@ input[type="number"] {
 @media (min-width: 768px) { .sign-board { font-size: 1.85rem; min-height: 3.8rem; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .grass-sway, .tree-sway, .cloud-drift, .sun-glow, .birds, .scroll-hint { animation: none !important; }
+  .grass-sway, .tree-sway, .cloud-drift, .sun-glow, .scroll-hint { animation: none !important; }
   .garden-scene { height: auto !important; }
   .garden-after { margin-top: 0 !important; min-height: 0 !important; padding-top: 3rem; }
   .garden-after-bg { top: 0 !important; }
@@ -518,17 +513,11 @@ input[type="number"] {
 .lift { transition: transform 0.45s var(--ease-calm), box-shadow 0.45s var(--ease-calm); }
 .lift:hover { transform: translateY(-6px); box-shadow: 0 22px 40px -22px rgba(31, 46, 34, 0.45); }
 
-/* Signpost boards rock gently in the breeze. */
-@keyframes sign-sway {
-  from { transform: rotate(-1.5deg); }
-  to { transform: rotate(1.5deg); }
-}
-.sign-board { animation: sign-sway 3.6s ease-in-out infinite alternate; transform-origin: 0% 50%; }
-.sign-board + .sign-board { animation-delay: -1.8s; transform-origin: 100% 50%; }
-.sign-board:hover { animation-play-state: paused; scale: 1.06; }
+/* Signpost boards grow slightly on hover. */
+.sign-board:hover { scale: 1.05; }
 
 @media (prefers-reduced-motion: reduce) {
-  .menu-drop, .menu-item, .menu-slide, .sign-board { animation: none !important; }
+  .menu-drop, .menu-item, .menu-slide { animation: none !important; }
   .lift, .lift:hover { transform: none !important; }
   .nav-link::after { transition: none; }
 }
@@ -536,9 +525,9 @@ input[type="number"] {
 /* Landscape headline: sits just under the header and is sized so that it
    always ends above the tree line (top ~44% of the scene, see GardenScene).
    Available height = 44svh − header − 3svh − 16px; 3 lines on phones, 2 above. */
-.scene-headline { top: calc(139px + 3svh); }
-.scene-headline h1 { font-size: clamp(1.8rem, calc((41svh - 139px - 64px) / 3.1), 2.8rem); }
+.scene-headline { top: calc(113px + 4svh); }
+.scene-headline h1 { font-size: clamp(1.8rem, calc((40svh - 113px - 40px) / 3.1), 2.8rem); }
 @media (min-width: 768px) {
-  .scene-headline { top: calc(154px + 3svh); }
-  .scene-headline h1 { font-size: clamp(2.2rem, calc((41svh - 154px - 58px) / 2.15), 4.8rem); }
+  .scene-headline { top: calc(122px + 5svh); }
+  .scene-headline h1 { font-size: clamp(2.2rem, calc((39svh - 122px - 24px) / 2.15), 4.8rem); }
 }

@@ -81,18 +81,18 @@ export type HeroPanel = HomeContent["panels"]["garden"];
 
 export const DEFAULT_HOME_CONTENT: HomeContent = {
   landscape: {
-    eyebrow: "Farmyzest · Nidhi Enterprises · Since 1962",
+    eyebrow: "",
     headline: "Everything that grows starts here.",
     gardenSign: "Garden",
     farmSign: "Farm",
   },
   shopByNeed: { title: "Shop by need", intro: "Start from the job in front of you." },
   intro: {
-    eyebrow: "Nidhi Enterprises · Since 1962",
+    eyebrow: "",
     statement: "Seeds to brushcutters, from a counter growers have trusted since 1962.",
     linkLabel: "Read our story",
     linkHref: "/about",
-    showStats: true,
+    showStats: false,
   },
   panels: {
     garden: {
@@ -171,7 +171,7 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
     newTitle: "New in the catalogue",
   },
   heritage: {
-    title: "1962 to today",
+    title: "Our story",
     bigYear: "1962",
     body: "Nidhi Enterprises has traded in gardening, agricultural and horticultural supplies since 1962. Farmyzest is its online store: the same range and the same advice, ordered from wherever you grow.",
     linkLabel: "Read our story",
@@ -181,7 +181,7 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
     ],
     image: unsplash(PHOTO.oxenPlough, 2000),
     imageAlt: "A farmer ploughing a field with a pair of oxen under a stormy sky",
-    inset: unsplash(PHOTO.teaPickers, 900),
+    inset: "",
     insetAlt: "Workers picking tea on a hillside estate",
   },
   notes: {

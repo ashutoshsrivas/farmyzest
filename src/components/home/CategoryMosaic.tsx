@@ -13,19 +13,16 @@ export interface MosaicDept {
   children: { name: string; slug: string }[];
 }
 
-const TAG: Record<MosaicDept["segment"], string> = { GARDEN: "Garden", FARM: "Farm", BOTH: "Garden · Farm" };
 
 /** Every department as a photo tile; the first one large. Sub-categories slide up on hover. */
 export function CategoryMosaic({
   departments,
   segment,
-  number,
   title,
   linkLabel,
 }: {
   departments: MosaicDept[];
   segment: Segment;
-  number: string;
   title: string;
   linkLabel: string;
 }) {
@@ -33,9 +30,9 @@ export function CategoryMosaic({
   const want = segment === "farm" ? "FARM" : "GARDEN";
   const sorted = [...departments].sort((a, b) => Number(b.segment === want) - Number(a.segment === want));
   return (
-    <section className={`${WRAP} pb-16 md:pb-24`}>
-      <SectionHead number={number} title={title} link={linkLabel ? { label: linkLabel, href: "/shop" } : undefined} />
-      <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 md:auto-rows-[230px] lg:auto-rows-[260px]">
+    <section className={`${WRAP} pb-24 md:pb-32`}>
+      <SectionHead title={title} link={linkLabel ? { label: linkLabel, href: "/shop" } : undefined} />
+      <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4 md:auto-rows-[230px] lg:auto-rows-[260px]">
         {sorted.map((d, i) => (
           <Reveal
             as="li"
@@ -45,7 +42,7 @@ export function CategoryMosaic({
           >
             <Link
               href={`/shop?category=${d.slug}`}
-              className={`group relative block h-full overflow-hidden bg-moss ${i === 0 ? "aspect-[4/3] md:aspect-auto" : "aspect-square md:aspect-auto"}`}
+              className={`group relative block h-full overflow-hidden rounded-2xl bg-moss ${i === 0 ? "aspect-[4/3] md:aspect-auto" : "aspect-square md:aspect-auto"}`}
             >
               {d.image && (
                 <Photo
@@ -58,7 +55,6 @@ export function CategoryMosaic({
               )}
               <div className="absolute inset-0 bg-[#121810]/35 transition-colors duration-500 group-hover:bg-[#121810]/55" />
               <div className="absolute inset-0 flex flex-col justify-end p-4 sm:p-5 text-bone">
-                <span className="cat-label !text-[0.62rem] text-bone/75">{TAG[d.segment]}</span>
                 <span className={`mt-1 flex items-end justify-between gap-2 font-serif leading-[1.05] ${i === 0 ? "text-[1.9rem] sm:text-[2.6rem]" : "text-[1.2rem] sm:text-[1.5rem]"}`}>
                   {d.name}
                   <ArrowUpRight className="h-5 w-5 shrink-0 transition-transform duration-500 group-hover:-translate-y-1 group-hover:translate-x-1" strokeWidth={1.5} />
@@ -66,7 +62,7 @@ export function CategoryMosaic({
                 {d.children.length > 0 && (
                   <span
                     className={`hidden md:block overflow-hidden text-sm text-bone/85 transition-all duration-500 ${
-                      i === 0 ? "mt-3 max-h-20" : "max-h-0 opacity-0 group-hover:mt-2 group-hover:max-h-20 group-hover:opacity-100"
+                      "max-h-0 opacity-0 group-hover:mt-2 group-hover:max-h-20 group-hover:opacity-100"
                     }`}
                   >
                     {d.children.slice(0, 5).map((c) => c.name).join(" · ")}

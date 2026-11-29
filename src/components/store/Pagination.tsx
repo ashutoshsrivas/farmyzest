@@ -27,7 +27,7 @@ export function Pagination({ currentPage, totalPages, baseUrl, params }: Paginat
   }
 
   return (
-    <div className="flex items-center justify-center gap-2 py-12">
+    <div className="flex items-center justify-center gap-2 pb-20">
       <Link
         href={buildUrl(currentPage - 1)}
         className={`w-10 h-10 flex items-center justify-center rounded-full border transition-colors ${
@@ -53,7 +53,7 @@ export function Pagination({ currentPage, totalPages, baseUrl, params }: Paginat
             href={buildUrl(page as number)}
             className={`w-10 h-10 flex items-center justify-center rounded-full text-sm font-sans transition-colors ${
               currentPage === page
-                ? "bg-grey-900 text-white"
+                ? "bg-seg-ink text-bone"
                 : "border border-grey-300 text-grey-600 hover:border-grey-900 hover:text-grey-900"
             }`}
           >

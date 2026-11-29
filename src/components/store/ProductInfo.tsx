@@ -30,6 +30,7 @@ interface ProductInfoProps {
     stock: number;
     /** Sample catalogue row: shown for preview, not sold. */
     isDemo?: boolean;
+    specs?: { label: string; value: string; unit?: string }[];
   };
   variants: Variant[];
   material?: string;
@@ -169,22 +170,20 @@ export function ProductInfo({
     <div className="space-y-6">
       {/* Category + Name */}
       <div>
-        <p className="text-xs text-nate-grey-500 uppercase tracking-widest mb-2">
-          {product.category}
-        </p>
+        {product.category && <p className="text-sm text-stone mb-2">{product.category}</p>}
         <div className="flex items-start justify-between gap-4">
-          <h1 className="text-3xl font-serif leading-tight">{product.name}</h1>
+          <h1 className="font-serif text-[2rem] leading-[1.08] tracking-[-0.02em] md:text-[2.6rem] text-balance">{product.name}</h1>
           <button
             onClick={toggleWishlist}
-            className="mt-1 shrink-0 p-2 rounded-full hover:bg-nate-grey-100 transition-colors"
+            className="mt-1 shrink-0 p-2.5 rounded-full border border-rule hover:border-seg-ink transition-colors"
             aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
           >
             <Heart
               size={20}
               className={`transition-colors ${
                 wishlisted
-                  ? "fill-pink-500 text-pink-500"
-                  : "text-nate-grey-400 hover:text-pink-500"
+                  ? "fill-seg-ink text-seg-ink"
+                  : "text-stone hover:text-seg-ink"
               }`}
             />
           </button>
@@ -195,7 +194,7 @@ export function ProductInfo({
       <div className="flex items-baseline gap-3">
         <span
           className={`text-2xl font-semibold ${
-            discountPct !== null ? "price-special" : "text-nate-grey-800"
+            discountPct !== null ? "price-special" : "text-charcoal"
           }`}
         >
           ₹{displayPrice.toLocaleString("en-IN")}
@@ -205,7 +204,7 @@ export function ProductInfo({
             <span className="text-base text-nate-grey-400 line-through">
               ₹{originalPrice.toLocaleString("en-IN")}
             </span>
-            <span className="text-sm font-medium text-accent-highlight bg-accent-highlight/10 px-2 py-0.5 rounded-full">
+            <span className="text-sm font-medium text-seg-ink bg-seg-tint px-2.5 py-0.5 rounded-full">
               {discountPct}% OFF
             </span>
           </>
@@ -220,18 +219,26 @@ export function ProductInfo({
         </span>
       </div>
 
-      {/* Description */}
-      {product.description && (
-        <p className="text-nate-grey-600 leading-relaxed text-sm">
-          {product.description}
-        </p>
+      {/* Key specifications */}
+      {product.specs && product.specs.length > 0 && (
+        <ul className="flex flex-wrap gap-2">
+          {product.specs.slice(0, 4).map((sp) => (
+            <li key={sp.label} className="rounded-full border border-rule bg-bone px-3.5 py-1.5 text-sm">
+              <span className="text-stone">{sp.label}</span>{" "}
+              <span className="font-medium tabular-nums">
+                {sp.value}
+                {sp.unit ? ` ${sp.unit}` : ""}
+              </span>
+            </li>
+          ))}
+        </ul>
       )}
 
       {/* Size selector */}
       {sizes.length > 0 && (
         <div>
           <div className="flex justify-between items-center mb-3">
-            <span className="text-sm font-medium text-nate-grey-800">Select Size</span>
+            <span className="text-sm font-semibold text-charcoal">Size</span>
             {selectedSize && (
               <span className="text-xs text-nate-grey-500 font-medium">{selectedSize}</span>
             )}
@@ -250,7 +257,7 @@ export function ProductInfo({
                   className={`
                     relative overflow-hidden px-4 py-2 rounded-full text-sm font-medium border transition-all duration-200
                     ${isSelected
-                      ? "bg-nate-grey-800 text-white border-nate-grey-800"
+                      ? "bg-seg-ink text-bone border-seg-ink"
                       : inStock
                       ? "border-nate-grey-300 text-nate-grey-700 hover:border-nate-grey-800 hover:bg-nate-grey-50"
                       : "border-nate-grey-200 text-nate-grey-300 cursor-not-allowed"
@@ -273,7 +280,7 @@ export function ProductInfo({
       {colors.length > 0 && (
         <div>
           <div className="flex justify-between items-center mb-3">
-            <span className="text-sm font-medium text-nate-grey-800">Select Color</span>
+            <span className="text-sm font-semibold text-charcoal">Colour</span>
             {selectedColor && (
               <span className="text-xs text-nate-grey-500 font-medium">{selectedColor}</span>
             )}
@@ -294,7 +301,7 @@ export function ProductInfo({
                   className={`
                     relative overflow-hidden min-w-[44px] px-4 py-2 rounded-full border text-sm font-medium capitalize transition-all duration-200
                     ${isSelected
-                      ? "border-nate-grey-900 bg-nate-grey-900 text-white"
+                      ? "border-seg-ink bg-seg-ink text-bone"
                       : inStock
                       ? "border-nate-grey-300 text-nate-grey-700 hover:border-nate-grey-800"
                       : "border-nate-grey-200 text-nate-grey-300 cursor-not-allowed"}
@@ -322,7 +329,7 @@ export function ProductInfo({
 
       {/* Quantity + Add to Cart */}
       <div className="flex items-center gap-3 pt-2">
-        <div className="flex items-center border border-nate-grey-300 rounded-full">
+        <div className="flex items-center border border-rule bg-bone rounded-full">
           <button
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
             className="w-10 h-10 flex items-center justify-center text-nate-grey-600 hover:text-accent hover:bg-nate-grey-100 rounded-l-full transition-colors"
@@ -345,7 +352,7 @@ export function ProductInfo({
         <button
           onClick={() => addToBag(false)}
           disabled={product.isDemo || product.stock === 0 || selectedOutOfStock}
-          className="flex-1 bg-nate-grey-800 text-white py-3.5 rounded-full font-semibold text-sm tracking-wide hover:bg-nate-grey-700 active:scale-[0.98] transition-all disabled:bg-nate-grey-300 disabled:cursor-not-allowed"
+          className="flex-1 bg-seg-ink text-bone min-h-12 rounded-full font-semibold text-[15px] hover:bg-accent-dark active:scale-[0.98] transition-all disabled:bg-rule disabled:text-stone disabled:cursor-not-allowed"
         >
           {product.isDemo
             ? "Sample — not for sale"
@@ -353,7 +360,7 @@ export function ProductInfo({
             ? "Out of Stock"
             : selectedOutOfStock
             ? "Selected option sold out"
-            : "Add to Cart"}
+            : "Add to cart"}
         </button>
       </div>
 
@@ -361,14 +368,14 @@ export function ProductInfo({
       <button
         onClick={() => addToBag(true)}
         disabled={product.isDemo || product.stock === 0 || selectedOutOfStock}
-        className="w-full border-2 border-nate-grey-800 text-nate-grey-800 py-3.5 rounded-full font-semibold text-sm tracking-wide hover:bg-nate-grey-800 hover:text-white active:scale-[0.98] transition-all disabled:border-nate-grey-200 disabled:text-nate-grey-300 disabled:cursor-not-allowed"
+        className="w-full min-h-12 border border-seg-ink text-seg-ink rounded-full font-semibold text-[15px] hover:bg-seg-ink hover:text-bone active:scale-[0.98] transition-all disabled:border-rule disabled:text-stone/60 disabled:cursor-not-allowed"
       >
-        Buy Now
+        Buy now
       </button>
 
       {/* SKU */}
       {product.sku && (
-        <p className="text-xs text-nate-grey-400">SKU: {product.sku}</p>
+        <p className="text-sm text-stone">SKU <span className="font-mono">{product.sku}</span></p>
       )}
 
       {/* Material & Care (hidden, handled by AccordionItem in page) */}

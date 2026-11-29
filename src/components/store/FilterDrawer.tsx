@@ -33,7 +33,6 @@ export function FilterDrawer({
   brands,
   categories = [],
   priceRange,
-  currentCategory,
 }: FilterDrawerProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -182,24 +181,22 @@ export function FilterDrawer({
     <>
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/30 z-[100] transition-opacity"
+          className="fixed inset-0 bg-[#121810]/30 backdrop-blur-[2px] z-[100] transition-opacity"
           onClick={onClose}
         />
       )}
 
       <div
-        className={`fixed top-0 left-0 bottom-0 w-[360px] max-w-[92vw] bg-white z-[101] shadow-2xl transition-transform duration-300 ease-out flex flex-col ${
+        className={`fixed top-0 left-0 bottom-0 w-[380px] max-w-[92vw] bg-bone rounded-r-3xl z-[101] shadow-2xl transition-transform duration-300 ease-out flex flex-col overflow-hidden ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 h-[68px] border-b border-nate-grey-200 shrink-0">
+        <div className="flex items-center justify-between px-6 h-[72px] border-b border-rule shrink-0">
           <div className="flex items-center gap-3">
-            <span className="text-[11px] font-sans uppercase tracking-[0.18em] font-semibold text-nate-grey-800">
-              Filters
-            </span>
+            <span className="font-serif text-xl text-charcoal">Filters</span>
             {activeCount > 0 && (
-              <span className="w-5 h-5 rounded-full bg-nate-grey-800 text-white text-[10px] font-sans font-medium flex items-center justify-center">
+              <span className="min-w-5 h-5 px-1 rounded-full bg-seg-ink text-bone text-[11px] font-medium flex items-center justify-center">
                 {activeCount}
               </span>
             )}
@@ -211,10 +208,10 @@ export function FilterDrawer({
 
         {/* Active filter strip */}
         {activeCount > 0 && (
-          <div className="px-6 py-3 border-b border-nate-grey-200 shrink-0 bg-nate-grey-100">
+          <div className="px-6 py-3 border-b border-rule shrink-0">
             <button
               onClick={clearFilters}
-              className="text-[10px] font-sans uppercase tracking-[0.15em] text-nate-grey-500 hover:text-nate-grey-800 cursor-pointer transition-colors"
+              className="text-sm text-stone underline underline-offset-4 hover:text-charcoal cursor-pointer transition-colors"
             >
               Clear all {activeCount} filters
             </button>
@@ -225,8 +222,8 @@ export function FilterDrawer({
         <div className="flex-1 overflow-y-auto px-6 py-4 space-y-0">
 
           {/* ── Search (combines with every filter below) ── */}
-          <div className="pb-5 border-b border-nate-grey-200">
-            <label className="block text-[10px] font-sans uppercase tracking-[0.18em] text-nate-grey-500 mb-2">Search</label>
+          <div className="pb-5 border-b border-rule">
+            <label className="block text-sm font-semibold text-charcoal mb-2">Search</label>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-nate-grey-400" />
               <input
@@ -235,7 +232,7 @@ export function FilterDrawer({
                 onChange={(e) => setSearchQ(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && applyFilters()}
                 placeholder="Search products…"
-                className="w-full pl-9 pr-3 py-2.5 text-sm border border-nate-grey-300 rounded-sm focus:border-nate-grey-800 focus:outline-none"
+                className="w-full pl-9 pr-3 py-2.5 text-[15px] border border-rule bg-white rounded-full focus:border-seg-ink focus:outline-none"
               />
             </div>
           </div>
@@ -253,8 +250,8 @@ export function FilterDrawer({
                   return (
                     <label key={c.slug} className="flex items-center gap-3 cursor-pointer group">
                       <span
-                        className={`w-4 h-4 rounded-sm border flex items-center justify-center shrink-0 transition-colors ${
-                          checked ? "border-nate-grey-800 bg-nate-grey-800" : "border-nate-grey-300 group-hover:border-nate-grey-600"
+                        className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
+                          checked ? "border-seg-ink bg-seg-ink" : "border-nate-grey-300 group-hover:border-nate-grey-600"
                         }`}
                       >
                         {checked && <Check className="w-2.5 h-2.5 text-white" strokeWidth={3} />}
@@ -275,9 +272,10 @@ export function FilterDrawer({
             </SectionWrapper>
           )}
 
-          {/* ── Size ── */}
+          {/* ── Size / pack (only when products have sizes) ── */}
+          {sizes.length > 0 && (
           <SectionWrapper
-            label={`Size${currentCategory ? ` — ${currentCategory}` : ""}`}
+            label="Size / pack"
             expanded={expandedSections.includes("size")}
             onToggle={() => toggleSection("size")}
           >
@@ -287,9 +285,9 @@ export function FilterDrawer({
                   <button
                     key={size}
                     onClick={() => toggleSize(size)}
-                    className={`min-w-[48px] px-3 py-2.5 text-[11px] font-sans font-medium uppercase tracking-[0.06em] border transition-all cursor-pointer rounded-sm ${
+                    className={`min-w-[48px] px-3 py-2.5 text-[11px] font-sans font-medium uppercase tracking-[0.06em] border transition-all cursor-pointer rounded-full ${
                       selectedSizes.includes(size)
-                        ? "bg-nate-grey-800 text-white border-nate-grey-800"
+                        ? "bg-seg-ink text-bone border-seg-ink"
                         : "bg-white text-nate-grey-700 border-nate-grey-300 hover:border-nate-grey-800"
                     }`}
                   >
@@ -301,10 +299,12 @@ export function FilterDrawer({
               )}
             </div>
           </SectionWrapper>
+          )}
 
-          {/* ── Color ── */}
+          {/* ── Colour (only when products have colours) ── */}
+          {colors.length > 0 && (
           <SectionWrapper
-            label="Color"
+            label="Colour"
             expanded={expandedSections.includes("color")}
             onToggle={() => toggleSection("color")}
           >
@@ -333,6 +333,7 @@ export function FilterDrawer({
               )}
             </div>
           </SectionWrapper>
+          )}
 
           {/* ── Price Range ── */}
           <SectionWrapper
@@ -355,7 +356,7 @@ export function FilterDrawer({
                       value={priceMin}
                       onChange={(e) => setPriceMin(e.target.value)}
                       placeholder={priceRange.min.toString()}
-                      className="w-full pl-6 pr-3 py-2.5 text-xs font-sans border border-nate-grey-300 text-nate-grey-800 rounded-sm focus:border-nate-grey-800 focus:outline-none transition-colors"
+                      className="w-full pl-6 pr-3 py-2.5 text-xs font-sans border border-nate-grey-300 text-nate-grey-800 rounded-full focus:border-nate-grey-800 focus:outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -373,7 +374,7 @@ export function FilterDrawer({
                       value={priceMax}
                       onChange={(e) => setPriceMax(e.target.value)}
                       placeholder={priceRange.max.toString()}
-                      className="w-full pl-6 pr-3 py-2.5 text-xs font-sans border border-nate-grey-300 text-nate-grey-800 rounded-sm focus:border-nate-grey-800 focus:outline-none transition-colors"
+                      className="w-full pl-6 pr-3 py-2.5 text-xs font-sans border border-nate-grey-300 text-nate-grey-800 rounded-full focus:border-nate-grey-800 focus:outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -384,54 +385,9 @@ export function FilterDrawer({
             </div>
           </SectionWrapper>
 
-          {/* ── Season ── */}
-          <SectionWrapper
-            label="Season"
-            expanded={expandedSections.includes("season")}
-            onToggle={() => toggleSection("season")}
-          >
-            <div className="space-y-2">
-              {(["ALL", "SUMMER", "WINTER"] as Season[]).map((season) => (
-                <label
-                  key={season}
-                  className="flex items-center gap-3 cursor-pointer group"
-                >
-                  <span
-                    className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
-                      selectedSeason === season
-                        ? "border-nate-grey-800 bg-nate-grey-800"
-                        : "border-nate-grey-400 group-hover:border-nate-grey-600"
-                    }`}
-                  >
-                    {selectedSeason === season && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-white" />
-                    )}
-                  </span>
-                  <input
-                    type="radio"
-                    name="season"
-                    value={season}
-                    checked={selectedSeason === season}
-                    onChange={() => setSelectedSeason(season)}
-                    className="sr-only"
-                  />
-                  <span
-                    className={`text-xs font-sans tracking-wide ${
-                      selectedSeason === season
-                        ? "text-nate-grey-800 font-medium"
-                        : "text-nate-grey-600"
-                    }`}
-                  >
-                    {season === "ALL"
-                      ? "All Seasons"
-                      : season.charAt(0) + season.slice(1).toLowerCase()}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </SectionWrapper>
 
-          {/* ── Brand ── */}
+          {/* ── Brand (only when products have brands) ── */}
+          {brands.length > 0 && (
           <SectionWrapper
             label="Brand"
             expanded={expandedSections.includes("brand")}
@@ -445,7 +401,7 @@ export function FilterDrawer({
                   value={brandSearch}
                   onChange={(e) => setBrandSearch(e.target.value)}
                   placeholder="Search brands..."
-                  className="w-full pl-7 pr-3 py-2 text-xs font-sans border border-nate-grey-300 text-nate-grey-800 rounded-sm focus:border-nate-grey-800 focus:outline-none transition-colors placeholder:text-nate-grey-400"
+                  className="w-full pl-7 pr-3 py-2 text-xs font-sans border border-nate-grey-300 text-nate-grey-800 rounded-full focus:border-nate-grey-800 focus:outline-none transition-colors placeholder:text-nate-grey-400"
                 />
               </div>
             )}
@@ -457,9 +413,9 @@ export function FilterDrawer({
                     className="flex items-center gap-3 cursor-pointer group"
                   >
                     <span
-                      className={`w-4 h-4 rounded-sm border flex items-center justify-center shrink-0 transition-colors ${
+                      className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
                         selectedBrands.includes(brand)
-                          ? "border-nate-grey-800 bg-nate-grey-800"
+                          ? "border-seg-ink bg-seg-ink"
                           : "border-nate-grey-300 group-hover:border-nate-grey-600"
                       }`}
                     >
@@ -491,49 +447,21 @@ export function FilterDrawer({
               )}
             </div>
           </SectionWrapper>
+          )}
 
-          {/* ── Availability ── */}
-          <SectionWrapper
-            label="Availability"
-            expanded={expandedSections.includes("availability")}
-            onToggle={() => toggleSection("availability")}
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-sans text-nate-grey-800 font-medium">In Stock Only</p>
-                <p className="text-[10px] font-sans text-nate-grey-400 mt-0.5">
-                  Hide out-of-stock items
-                </p>
-              </div>
-              <button
-                role="switch"
-                aria-checked={inStockOnly}
-                onClick={() => setInStockOnly((prev) => !prev)}
-                className={`relative w-10 h-5 rounded-full transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-nate-grey-800 focus-visible:ring-offset-1 ${
-                  inStockOnly ? "bg-nate-grey-800" : "bg-nate-grey-300"
-                }`}
-              >
-                <span
-                  className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${
-                    inStockOnly ? "translate-x-5" : "translate-x-0"
-                  }`}
-                />
-              </button>
-            </div>
-          </SectionWrapper>
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-5 border-t border-nate-grey-200 flex gap-3 shrink-0 bg-white">
+        <div className="px-6 py-5 border-t border-rule flex gap-3 shrink-0 bg-bone">
           <button
             onClick={clearFilters}
-            className="flex-1 px-4 py-3 text-[11px] font-sans font-semibold uppercase tracking-[0.1em] border border-nate-grey-300 text-nate-grey-700 hover:border-nate-grey-800 hover:text-nate-grey-800 rounded-sm transition-colors cursor-pointer"
+            className="flex-1 min-h-12 px-4 text-[15px] font-medium border border-rule text-charcoal hover:border-charcoal rounded-full transition-colors cursor-pointer"
           >
             Clear
           </button>
           <button
             onClick={applyFilters}
-            className="flex-1 px-4 py-3 text-[11px] font-sans font-semibold uppercase tracking-[0.1em] bg-nate-grey-800 text-white hover:bg-nate-grey-700 rounded-sm transition-colors cursor-pointer"
+            className="flex-1 min-h-12 px-4 text-[15px] font-medium bg-seg-ink text-bone hover:bg-accent-dark rounded-full transition-colors cursor-pointer"
           >
             View Results
           </button>
@@ -555,12 +483,12 @@ interface SectionWrapperProps {
 
 function SectionWrapper({ label, expanded, onToggle, children }: SectionWrapperProps) {
   return (
-    <div className="border-b border-nate-grey-200 py-5 last:border-0">
+    <div className="border-b border-rule py-5 last:border-0">
       <button
         onClick={onToggle}
         className="flex items-center justify-between w-full mb-4 cursor-pointer group"
       >
-        <h3 className="text-[10px] font-sans uppercase tracking-[0.18em] text-nate-grey-500 group-hover:text-nate-grey-800 transition-colors">
+        <h3 className="text-sm font-semibold text-charcoal">
           {label}
         </h3>
         <ChevronDown

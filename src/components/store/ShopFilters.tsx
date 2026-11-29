@@ -22,10 +22,10 @@ export function ShopFilters({ sizes, colors, brands = [], categories = [], price
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="shrink-0 flex items-center gap-2 px-4 py-5 text-[11px] font-sans uppercase tracking-[0.15em] text-grey-500 hover:text-grey-800 transition-colors cursor-pointer"
+        className="shrink-0 inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium text-charcoal hover:bg-white/60 transition-colors cursor-pointer"
       >
-        <SlidersHorizontal className="w-3.5 h-3.5" strokeWidth={1.5} />
-        Filter
+        <SlidersHorizontal className="w-4 h-4" strokeWidth={1.75} />
+        <span className="hidden sm:inline">Filter</span>
       </button>
       <FilterDrawer
         isOpen={isOpen}

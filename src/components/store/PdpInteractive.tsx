@@ -41,6 +41,8 @@ interface PdpInteractiveProps {
     stock: number;
     /** Sample catalogue row: shown for preview, not sold. */
     isDemo?: boolean;
+    /** First few specs are shown under the price. */
+    specs?: { label: string; value: string; unit?: string }[];
   };
   variants: Variant[];
   material?: string;
@@ -63,7 +65,7 @@ export function PdpInteractive({
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
+    <div className="grid grid-cols-1 gap-10 mb-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
       <ProductGallery
         images={images}
         activeIndex={activeImageIndex}

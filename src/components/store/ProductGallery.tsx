@@ -63,7 +63,7 @@ export function ProductGallery({
 
   if (!images || images.length === 0) {
     return (
-      <div className="aspect-[3/4] bg-nate-grey-100 rounded-2xl flex items-center justify-center">
+      <div className="aspect-[4/5] bg-sand rounded-2xl flex items-center justify-center">
         <span className="text-nate-grey-400 text-sm">No image available</span>
       </div>
     );
@@ -81,20 +81,20 @@ export function ProductGallery({
           onClick={() => setZoomOpen(true)}
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
-          className="relative aspect-[3/4] rounded-2xl overflow-hidden bg-nate-grey-100 group cursor-zoom-in"
+          className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-sand group cursor-zoom-in"
           aria-label="Open image at full size"
         >
           {/* object-top so the image hugs the top edge of the box, lining up
               with the product name in the right column instead of floating
               vertically-centred. Small symmetric padding keeps it off the
               rounded corners without re-introducing the centring gap. */}
-          <div className="absolute inset-0 p-2 md:p-3">
+          <div className="absolute inset-0">
             <div className="relative w-full h-full">
               <Image
                 src={activeImage.url}
                 alt={activeImage.alt}
                 fill
-                className="object-contain object-top transition-transform duration-300 group-hover:scale-[1.02]"
+                className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 priority={activeIndex === 0}
               />
@@ -114,9 +114,9 @@ export function ProductGallery({
               <button
                 key={idx}
                 onClick={() => setActiveIndex(idx)}
-                className={`relative shrink-0 w-16 h-20 rounded-lg overflow-hidden border-2 transition-all duration-200 bg-nate-grey-50 ${
+                className={`relative shrink-0 w-16 h-20 rounded-lg overflow-hidden border-2 transition-all duration-200 bg-sand ${
                   idx === activeIndex
-                    ? "border-nate-grey-800"
+                    ? "border-seg-ink"
                     : "border-transparent hover:border-nate-grey-300"
                 }`}
                 aria-label={`View image ${idx + 1}`}
@@ -125,7 +125,7 @@ export function ProductGallery({
                   src={img.url}
                   alt={img.alt}
                   fill
-                  className="object-contain p-1"
+                  className="object-cover"
                   sizes="64px"
                 />
               </button>

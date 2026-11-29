@@ -340,61 +340,52 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   if (maxPrice) carry.maxPrice = maxPrice;
   if (perPageParam && PER_PAGE_OPTIONS.includes(Number(perPageParam))) carry.perPage = String(perPage);
 
-  return (
-    <div className="min-h-screen bg-nado">
+  const wrap = "mx-auto w-full max-w-[var(--w-content)] px-4 sm:px-6 lg:px-10";
+  const pill = (active: boolean) =>
+    `shrink-0 inline-flex h-9 items-center rounded-full px-4 text-sm font-medium transition-colors ${
+      active ? "bg-seg-ink text-bone" : "text-charcoal hover:bg-white/60"
+    }`;
 
+  return (
+    <div className="min-h-screen">
       {/* Page header */}
-      <div className="w-full px-6 md:px-12 lg:px-20 xl:px-24 pt-12 pb-8">
-        <p className="text-[10px] font-sans uppercase tracking-[0.25em] text-grey-500 mb-3">
-          Farmyzest
-        </p>
-        <div className="flex items-end justify-between">
-          <h1
-            className="font-serif text-grey-900 leading-tight tracking-[-0.01em]"
-            style={{ fontSize: "clamp(2rem, 4vw, 3.5rem)" }}
-          >
-            {pageTitle}
-          </h1>
-          <span className="text-xs font-sans text-grey-500 hidden md:block">
+      <div className={`${wrap} pt-12 pb-10 md:pt-16 md:pb-12`}>
+        <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-sm text-stone">
+          <Link href="/" className="hover:text-charcoal">Home</Link>
+          <span aria-hidden="true">/</span>
+          <span className="text-charcoal">Shop</span>
+        </nav>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h1 className="font-serif text-[2.4rem] leading-[1.05] tracking-[-0.025em] md:text-[3.4rem]">{pageTitle}</h1>
+          <span className="text-[15px] text-stone">
             {totalCount} {totalCount === 1 ? "product" : "products"}
           </span>
         </div>
       </div>
 
-      {/* Browse by Department — Bento Grid */}
-      {categorySlugs.length === 0 && !q && (
-        <div className="w-full px-6 md:px-12 lg:px-20 xl:px-24 pb-10">
-          <h2 className="text-[11px] font-sans uppercase tracking-[0.2em] text-grey-500 mb-5">
-            Browse by Department
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 grid-rows-2 gap-3 h-[400px] md:h-[320px]">
-            {visibleCategories.map((cat, i) => (
+      {/* Browse by department */}
+      {categorySlugs.length === 0 && !q && visibleCategories.length > 0 && (
+        <div className={`${wrap} pb-14`}>
+          <div className="grid h-[420px] grid-cols-2 grid-rows-2 gap-3 sm:gap-4 md:h-[340px] md:grid-cols-4">
+            {visibleCategories.slice(0, 5).map((cat, i) => (
               <Link
                 key={cat.id}
                 href={`/shop?category=${cat.slug}`}
-                className={`relative overflow-hidden group ${
-                  i === 0
-                    ? "col-span-2 row-span-2"
-                    : ""
-                }`}
+                className={`group relative overflow-hidden rounded-2xl bg-moss ${i === 0 ? "col-span-2 row-span-2" : ""}`}
               >
-                {cat.imageUrl || CATEGORY_IMAGES[cat.slug] ? (
+                {(cat.imageUrl || CATEGORY_IMAGES[cat.slug]) && (
                   <Image
                     src={cat.imageUrl || CATEGORY_IMAGES[cat.slug]}
-                    alt={cat.name}
+                    alt=""
                     fill
-                    className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    sizes={i === 0 ? "(max-width: 768px) 100vw, 50vw" : "(max-width: 768px) 50vw, 25vw"}
+                    className="object-cover transition-transform duration-[1.2s] ease-[var(--ease-calm)] group-hover:scale-[1.06]"
                   />
-                ) : (
-                  <div className="absolute inset-0 bg-grey-200" />
                 )}
-                <div className="absolute inset-0 bg-black/30 group-hover:bg-black/40 transition-colors" />
-                <div className="absolute inset-0 flex flex-col justify-end p-5">
-                  <span className="text-white font-serif text-lg md:text-xl leading-tight">
+                <div className="absolute inset-0 bg-[#121810]/35 transition-colors duration-500 group-hover:bg-[#121810]/50" />
+                <div className="absolute inset-0 flex flex-col justify-end p-4 sm:p-5 text-bone">
+                  <span className={`font-serif leading-tight ${i === 0 ? "text-[1.8rem] sm:text-[2.2rem]" : "text-[1.15rem] sm:text-[1.35rem]"}`}>
                     {cat.name}
-                  </span>
-                  <span className="text-white/70 text-[10px] font-sans uppercase tracking-[0.15em] mt-1">
-                    {cat._count.products} {cat._count.products === 1 ? "product" : "products"}
                   </span>
                 </div>
               </Link>
@@ -403,82 +394,32 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         </div>
       )}
 
-      {/* Sticky filter bar */}
-      <div className="sticky top-[72px] md:top-20 z-40 bg-white/95 backdrop-blur-sm border-y border-grey-300">
-        <div className="w-full px-6 md:px-12 lg:px-20 xl:px-24">
-          <div className="flex items-center gap-0 py-0">
-
-            {/* Filter button — pinned left */}
+      {/* Filter bar: glass pill, pinned under the header */}
+      <div className="sticky top-[113px] z-40 md:top-[122px]">
+        <div className={`${wrap} py-3`}>
+          <div className="glass-bar flex items-center gap-1 rounded-full border border-white/60 p-1.5">
             <ShopFilters sizes={sizes} colors={colors} brands={availableBrands} categories={filterCategories} priceRange={priceRange} currentCategory={currentCategoryName} currentCategorySlug={categorySlugs[0]} />
-
-            {/* Divider */}
-            <div className="w-px h-5 bg-grey-300 shrink-0 mx-1" />
-
-            {/* Category / season pills — only this middle strip scrolls */}
-            <div className="flex items-center flex-1 min-w-0 overflow-x-auto scrollbar-none">
-              {/* All */}
-              <Link
-                href="/shop"
-                className={`shrink-0 px-4 py-5 text-[12px] font-sans font-bold uppercase tracking-[0.15em] border-b-2 transition-colors ${
-                  !category && !season && !collection
-                    ? "border-grey-900 text-grey-900"
-                    : "border-transparent text-grey-900 hover:text-grey-600"
-                }`}
-              >
+            <span className="mx-1 h-5 w-px shrink-0 bg-charcoal/15" aria-hidden="true" />
+            <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scrollbar-none">
+              <Link href="/shop" className={pill(!category && !collection)}>
                 All
               </Link>
-
-              {/* Category filters */}
               {visibleCategories.map((cat) => (
-                <Link
-                  key={cat.id}
-                  href={`/shop?category=${cat.slug}`}
-                  className={`shrink-0 px-4 py-5 text-[12px] font-sans font-bold uppercase tracking-[0.15em] border-b-2 transition-colors ${
-                    category === cat.slug
-                      ? "border-grey-900 text-grey-900"
-                      : "border-transparent text-grey-900 hover:text-grey-600"
-                  }`}
-                >
+                <Link key={cat.id} href={`/shop?category=${cat.slug}`} className={pill(category === cat.slug)}>
                   {cat.name}
                 </Link>
               ))}
-
-              {/* Season filters */}
-              <Link
-                href="/shop?season=summer"
-                className={`shrink-0 px-4 py-5 text-[12px] font-sans font-bold uppercase tracking-[0.15em] border-b-2 transition-colors ${
-                  season === "summer"
-                    ? "border-grey-900 text-grey-900"
-                    : "border-transparent text-grey-900 hover:text-grey-600"
-                }`}
-              >
-                Summer
-              </Link>
-              <Link
-                href="/shop?season=winter"
-                className={`shrink-0 px-4 py-5 text-[12px] font-sans font-bold uppercase tracking-[0.15em] border-b-2 transition-colors ${
-                  season === "winter"
-                    ? "border-grey-900 text-grey-900"
-                    : "border-transparent text-grey-900 hover:text-grey-600"
-                }`}
-              >
-                Winter
-              </Link>
             </div>
-
-            {/* Sort — pinned right, never scrolls off */}
-            <div className="shrink-0 flex items-center pl-2 border-l border-grey-300 ml-1">
-              <ShopSort options={sortOptions} current={sort} />
-            </div>
-
+            <span className="mx-1 h-5 w-px shrink-0 bg-charcoal/15" aria-hidden="true" />
+            <ShopSort options={sortOptions} current={sort} />
           </div>
         </div>
       </div>
 
       {/* Product grid */}
-      <div className="w-full px-6 md:px-12 lg:px-20 xl:px-24 py-10 md:py-14">
+      <div className={`${wrap} pt-8 pb-16 md:pt-10 md:pb-20`}>
         {productsData.length > 0 ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
             {productsData.map((product) => (
               <ProductCard
                 key={product.id}
@@ -500,16 +441,14 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
             ))}
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center py-32 text-center">
-            <p className="font-serif text-grey-700 text-2xl mb-3">Nothing here yet</p>
-            <p className="text-sm font-sans font-light text-grey-500 mb-8 max-w-xs">
-              We couldn&apos;t find any products matching your selection.
-            </p>
+          <div className="mx-auto max-w-md rounded-2xl bg-bone px-8 py-16 text-center">
+            <p className="font-serif text-2xl">Nothing here yet</p>
+            <p className="mt-3 text-[15px] text-stone">We couldn&apos;t find any products matching your selection.</p>
             <Link
               href="/shop"
-              className="text-xs font-sans font-medium uppercase tracking-[0.15em] text-grey-900 border-b border-grey-900 pb-0.5 hover:text-grey-600 hover:border-grey-600 transition-colors"
+              className="mt-8 inline-flex min-h-11 items-center rounded-full bg-seg-ink px-6 text-[15px] font-medium text-bone hover:bg-accent-dark transition-colors"
             >
-              Clear Filters
+              Clear filters
             </Link>
           </div>
         )}

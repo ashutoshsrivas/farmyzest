@@ -338,7 +338,7 @@ export function ProductCard({
           type="button"
           onClick={onAddToCart}
           disabled={busy}
-          className="md:hidden mt-2 w-full min-h-11 flex items-center justify-center gap-1.5 border border-seg-ink text-seg-ink text-sm font-medium active:bg-seg-tint disabled:opacity-60"
+          className="md:hidden mt-2 w-full min-h-11 flex items-center justify-center gap-1.5 rounded-full border border-seg-ink text-seg-ink text-sm font-medium active:bg-seg-tint disabled:opacity-60"
         >
           <ShoppingBag className="w-4 h-4" strokeWidth={1.5} />
           {busy ? "Adding…" : "Add to cart"}

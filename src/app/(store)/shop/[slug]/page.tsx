@@ -143,9 +143,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const session = await auth();
   const role = session?.user?.role;
 
-  const relatedProducts = await db.product.findMany({
+  // Related: anything in the same department (the product's sub-category and
+  // its siblings), same sub-category first.
+  const deptId = product.category?.parentId ?? product.categoryId;
+  const relatedRaw = await db.product.findMany({
     where: {
-      categoryId: product.categoryId,
+      category: { OR: [{ id: deptId }, { parentId: deptId }] },
       status: "ACTIVE",
       showOnWebsite: true,
       id: { not: product.id },
@@ -153,7 +156,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
       ...EXCLUDE_EXCLUSIVE,
       ...IN_STOCK,
     },
-    take: 5,
+    take: 12,
+    orderBy: [{ sortOrder: "desc" }, { createdAt: "desc" }],
     include: {
       images: { where: { isPrimary: true }, take: 1 },
       category: true,
@@ -166,6 +170,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
     },
   });
 
+  const relatedProducts = [...relatedRaw]
+    .sort((a, b) => Number(b.categoryId === product.categoryId) - Number(a.categoryId === product.categoryId))
+    .slice(0, 4);
   const relatedData = relatedProducts.map((p) => {
     const v = p.variants[0];
     const price = viewerPrice(role, p);
@@ -184,9 +191,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
       variantId: v?.id ?? null,
       variantLabel: v ? [v.color, v.size].filter(Boolean).join(" / ") : "",
       stock: v?.stock ?? 0,
+      isDemo: p.isDemo,
+      specs: readSpecs(p.specs),
     };
   });
 
+  const specs = readSpecs(product.specs);
   const totalStock = product.variants.reduce((sum, v) => sum + v.stock, 0);
 
   // Map "colour name" → gallery image index so the PDP wrapper switches the
@@ -220,38 +230,23 @@ export default async function ProductPage({ params }: ProductPageProps) {
   });
 
   return (
-    <div className="min-h-screen py-8">
-      <div className="w-full px-6 md:px-12 lg:px-20 xl:px-24">
+    <div className="min-h-screen pt-8 pb-20 md:pt-10">
+      <div className="mx-auto w-full max-w-[var(--w-content)] px-4 sm:px-6 lg:px-10">
         {/* Breadcrumb */}
-        <nav className="flex items-center gap-2 text-sm text-nate-grey-500 mb-8">
-          <Link
-            href="/"
-            className="hover:text-accent transition-colors"
-          >
-            Home
-          </Link>
-          <span>/</span>
-          <Link
-            href="/shop"
-            className="hover:text-accent transition-colors"
-          >
-            Shop
-          </Link>
-          <span>/</span>
+        <nav aria-label="Breadcrumb" className="mb-8 flex flex-wrap items-center gap-2 text-sm text-stone">
+          <Link href="/" className="hover:text-charcoal">Home</Link>
+          <span aria-hidden="true">/</span>
+          <Link href="/shop" className="hover:text-charcoal">Shop</Link>
           {product.category && (
             <>
-              <Link
-                href={`/shop?category=${product.category.slug}`}
-                className="hover:text-accent transition-colors"
-              >
+              <span aria-hidden="true">/</span>
+              <Link href={`/shop?category=${product.category.slug}`} className="hover:text-charcoal">
                 {product.category.name}
               </Link>
-              <span>/</span>
             </>
           )}
-          <span className="text-nate-grey-700 truncate max-w-[200px]">
-            {product.name}
-          </span>
+          <span aria-hidden="true">/</span>
+          <span className="max-w-[220px] truncate text-charcoal">{product.name}</span>
         </nav>
 
         {/* Main product section.
@@ -273,6 +268,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             sku: product.variants[0]?.sku ?? "",
             stock: totalStock,
             isDemo: product.isDemo,
+            specs,
           }}
           variants={product.variants.map((v) => ({
             id: v.id,
@@ -288,57 +284,77 @@ export default async function ProductPage({ params }: ProductPageProps) {
           slug={product.slug}
         />
 
-        {/* Product details accordion */}
-        <div className="border-t border-nate-grey-200 mb-16">
-          <AccordionItem
-            title="Description"
-            defaultOpen={true}
-          >
-            <p className="text-nate-grey-600 leading-relaxed">
-              {product.description || "No description available for this product."}
+        {/* Details: description, specifications, delivery & returns */}
+        <div className="mb-20 grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
+          <section>
+            <h2 className="font-serif text-[1.6rem] md:text-[1.9rem]">About this product</h2>
+            <p className="mt-4 max-w-[62ch] text-[16px] leading-relaxed text-charcoal/85">
+              {product.description || "Ask us for details about this product before you order."}
             </p>
-          </AccordionItem>
-
-          {product.material && (
-            <AccordionItem title="Material & Care">
-              <div className="space-y-2">
+            {(product.material || product.careInstructions) && (
+              <div className="mt-6 space-y-2 text-[15px] text-stone">
                 {product.material && (
-                  <p className="text-nate-grey-600">
-                    <span className="font-medium text-nate-grey-800">Material: </span>
+                  <p>
+                    <span className="font-medium text-charcoal">Material: </span>
                     {product.material}
                   </p>
                 )}
                 {product.careInstructions && (
-                  <p className="text-nate-grey-600">
-                    <span className="font-medium text-nate-grey-800">Care: </span>
+                  <p>
+                    <span className="font-medium text-charcoal">Use &amp; care: </span>
                     {product.careInstructions}
                   </p>
                 )}
-                {!product.material && product.careInstructions && (
-                  <p className="text-nate-grey-600">{product.careInstructions}</p>
-                )}
               </div>
-            </AccordionItem>
-          )}
+            )}
+          </section>
 
-          {/* Policies live on their own pages; no delivery or exchange promises
-              here until Nidhi Enterprises confirms its terms. */}
-          <AccordionItem title="Delivery & Returns">
-            <p className="text-nate-grey-600">
-              For delivery charges, timelines and returns, see our{" "}
-              <Link href="/shipping" className="underline underline-offset-2">shipping</Link> and{" "}
-              <Link href="/returns" className="underline underline-offset-2">returns</Link> pages, or{" "}
-              <Link href="/contact" className="underline underline-offset-2">ask us</Link> before you order.
-            </p>
-          </AccordionItem>
+          <div className="space-y-4">
+            {specs.length > 0 && (
+              <section className="rounded-2xl bg-bone p-6 md:p-7">
+                <h2 className="text-[15px] font-semibold">Specifications</h2>
+                <dl className="mt-4 divide-y divide-rule">
+                  {specs.map((sp) => (
+                    <div key={sp.label} className="flex items-baseline justify-between gap-6 py-3 text-[15px]">
+                      <dt className="text-stone">{sp.label}</dt>
+                      <dd className="text-right font-medium tabular-nums">
+                        {sp.value}
+                        {sp.unit ? ` ${sp.unit}` : ""}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
+            <div className="rounded-2xl bg-bone px-6 md:px-7">
+              {/* Policies live on their own pages; no delivery or exchange promises
+                  here until Nidhi Enterprises confirms its terms. */}
+              <AccordionItem title="Delivery & returns">
+                <p>
+                  For delivery charges, timelines and returns, see our{" "}
+                  <Link href="/shipping" className="underline underline-offset-2">shipping</Link> and{" "}
+                  <Link href="/returns" className="underline underline-offset-2">returns</Link> pages, or{" "}
+                  <Link href="/contact" className="underline underline-offset-2">ask us</Link> before you order.
+                </p>
+              </AccordionItem>
+            </div>
+          </div>
         </div>
 
         {/* Related products */}
         {relatedData.length > 0 && (
           <section>
-            <h2 className="text-2xl font-serif mb-8">You May Also Like</h2>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
-              {relatedData.map((p) => (
+            <div className="mb-10 flex flex-wrap items-end justify-between gap-3">
+              <h2 className="font-serif text-[2rem] leading-[1.08] tracking-[-0.02em] md:text-[2.5rem]">You may also like</h2>
+              {product.category && (
+                <Link href={`/shop?category=${product.category.slug}`} className="group inline-flex items-center gap-2 text-[15px] font-medium hover:text-seg-ink">
+                  More in {product.category.name}
+                  <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+                </Link>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-x-6">
+              {relatedData.slice(0, 4).map((p) => (
                 <ProductCard
                   key={p.id}
                   id={p.id}
@@ -353,6 +369,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
                   variantId={p.variantId}
                   variantLabel={p.variantLabel}
                   stock={p.stock}
+                  isDemo={p.isDemo}
+                  specs={p.specs}
                 />
               ))}
             </div>
@@ -407,7 +425,7 @@ function ProductUnavailable({
         <div className="flex flex-wrap items-center justify-center gap-3 mt-7">
           <Link
             href="/shop"
-            className="inline-flex items-center gap-1.5 bg-nate-grey-900 text-white text-sm font-medium px-6 py-3 rounded-full hover:bg-black transition-colors"
+            className="inline-flex items-center gap-1.5 bg-seg-ink text-bone text-sm font-medium px-6 py-3 rounded-full hover:bg-accent-dark transition-colors"
           >
             Continue shopping <ArrowRight className="w-4 h-4" />
           </Link>
@@ -425,8 +443,8 @@ function ProductUnavailable({
           <h2 className="text-[11px] font-sans uppercase tracking-[0.2em] text-nate-grey-500 mb-5 text-center">
             You might also like
           </h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
-            {suggestions.map((p) => (
+          <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-x-6">
+            {suggestions.slice(0, 4).map((p) => (
               <ProductCard
                 key={p.id}
                 id={p.id}
@@ -448,4 +466,12 @@ function ProductUnavailable({
       )}
     </div>
   );
+}
+
+/** Parse Product.specs JSON into display rows. */
+function readSpecs(v: unknown): { label: string; value: string; unit?: string }[] {
+  if (!Array.isArray(v)) return [];
+  return (v as { label?: unknown; value?: unknown; unit?: unknown }[])
+    .filter((x) => x && typeof x.label === "string" && x.value != null)
+    .map((x) => ({ label: String(x.label), value: String(x.value), unit: typeof x.unit === "string" ? x.unit : undefined }));
 }

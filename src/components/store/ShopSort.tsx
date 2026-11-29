@@ -43,23 +43,22 @@ export function ShopSort({ options, current }: { options: SortOption[]; current:
     <div className="relative shrink-0" ref={ref}>
       <button
         onClick={() => setOpen((s) => !s)}
-        className="flex items-center gap-2 px-4 py-5 text-[11px] font-sans uppercase tracking-[0.15em] text-grey-500 hover:text-grey-800 transition-colors cursor-pointer whitespace-nowrap"
+        className="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium text-charcoal hover:bg-white/60 transition-colors cursor-pointer whitespace-nowrap"
       >
-        <ArrowUpDown className="w-3.5 h-3.5" strokeWidth={1.5} />
-        <span className="hidden sm:inline">Sort:&nbsp;</span>
-        <span className="text-grey-800">{currentLabel}</span>
+        <ArrowUpDown className="w-4 h-4" strokeWidth={1.75} />
+        <span className="hidden sm:inline">{currentLabel}</span>
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-1 w-56 bg-white border border-grey-300 shadow-lg z-50 py-1">
+        <div className="glass-panel menu-drop absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-2xl border border-white/60 py-1.5">
           {options.map((o) => {
             const active = o.value === current;
             return (
               <button
                 key={o.value}
                 onClick={() => pick(o.value)}
-                className={`w-full flex items-center justify-between px-4 py-2.5 text-[12px] font-sans uppercase tracking-[0.1em] text-left transition-colors ${
-                  active ? "text-grey-900 bg-grey-100" : "text-grey-600 hover:bg-grey-50"
+                className={`w-full flex items-center justify-between px-4 py-2.5 text-sm text-left transition-colors ${
+                  active ? "font-semibold text-seg-ink" : "text-charcoal hover:bg-white/70"
                 }`}
               >
                 {o.label}

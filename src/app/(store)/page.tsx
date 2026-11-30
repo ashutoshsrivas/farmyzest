@@ -17,10 +17,8 @@ import type { VideoReelItem } from "@/lib/home-sections";
 import { CATEGORY_IMAGES, PLACEHOLDER } from "@/lib/placeholder-images";
 import { getSegment } from "@/lib/segment-server";
 import { toDbSegment, type Segment } from "@/lib/segment";
-import { COMPANY_ESTABLISHED } from "@/lib/company";
 import { getStoreContact } from "@/lib/contact";
 import { HeroSplit } from "@/components/home/HeroSplit";
-import { Intro } from "@/components/home/Intro";
 import { NeedRow } from "@/components/home/NeedRow";
 import { CategoryMosaic } from "@/components/home/CategoryMosaic";
 import { SowThisMonth } from "@/components/home/SowThisMonth";
@@ -293,7 +291,7 @@ async function DefaultHome() {
   // Garden-walk decorations are on unless switched off in admin → Settings.
   const garden = settings.homeGardenTheme !== false;
 
-  const [depts, categoryCount, rail] = await Promise.all([
+  const [depts, rail] = await Promise.all([
     db.category.findMany({
       where: { parentId: null, showInMenu: true },
       orderBy: { sortOrder: "asc" },
@@ -305,17 +303,13 @@ async function DefaultHome() {
         children: { orderBy: { sortOrder: "asc" }, select: { name: true, slug: true } },
       },
     }),
-    db.category.count({ where: { parentId: { not: null } } }),
     railProducts(segment),
   ]);
-
-  const years = new Date().getFullYear() - COMPANY_ESTABLISHED;
 
   const railTitle = rail.curated
     ? segment === "farm" ? content.products.farmTitle : content.products.gardenTitle
     : content.products.newTitle;
 
-  const intro = <Intro content={content.intro} departments={depts.length} categories={categoryCount} years={years} />;
   const mosaic = (
     <CategoryMosaic
       segment={segment}
@@ -346,10 +340,9 @@ async function DefaultHome() {
             <NeedRow needs={needs} title={content.shopByNeed.title} intro={content.shopByNeed.intro} />
           </div>
         )}
-        {intro}
+        {products && <div className="pt-16 md:pt-24">{products}</div>}
         {mosaic}
         {sow}
-        {products}
         {heritage}
         {notes}
         {ask}
@@ -382,11 +375,10 @@ async function DefaultHome() {
           <path d="M0 0 L1600 0 L1600 40 C 1340 0, 1060 70, 800 38 S 260 6, 0 46 Z" fill={MEADOW} />
         </svg>
       </div>
-      {intro}
+      {products && <div className="pt-16 md:pt-24">{products}</div>}
       <HeroSplit segment={segment} panels={content.panels} />
       <div className="pt-16 md:pt-24">{mosaic}</div>
       {sow}
-      {products}
       {heritage}
       {notes}
       {ask}

@@ -221,17 +221,10 @@ export function HomeContentEditor({ initial }: { initial: HomeContent }) {
         <Link href="/admin/shop-by-need" className="inline-block text-sm text-accent underline">Edit the Shop by need cards →</Link>
       </Section>
 
-      <Section title="3 · Introduction" hint="The large statement with the leaf drawing.">
-        <Field label="Small line above" value={c.intro.eyebrow} max={160} onChange={(v) => edit((d) => { d.intro.eyebrow = v; })} />
-        <Field label="Statement" value={c.intro.statement} multiline max={900} onChange={(v) => edit((d) => { d.intro.statement = v; })} />
-        <label className="flex items-center gap-2 text-sm text-nate-grey-700">
-          <input type="checkbox" className="h-4 w-4 accent-black" checked={c.intro.showStats} onChange={(e) => edit((d) => { d.intro.showStats = e.target.checked; })} />
-          Show the counters (years trading, departments, categories — calculated automatically)
-        </label>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Link text" value={c.intro.linkLabel} max={60} onChange={(v) => edit((d) => { d.intro.linkLabel = v; })} hint="Leave empty to hide the link." />
-          <Field label="Link goes to" value={c.intro.linkHref} mono onChange={(v) => edit((d) => { d.intro.linkHref = v; })} />
-        </div>
+      <Section title="3 · Product row" hint="Products come from the catalogue: the Bestsellers collection, or the newest products.">
+        <Field label="Heading when browsing Garden (Bestsellers collection)" value={c.products.gardenTitle} max={160} onChange={(v) => edit((d) => { d.products.gardenTitle = v; })} />
+        <Field label="Heading when browsing Farm (Bestsellers collection)" value={c.products.farmTitle} max={160} onChange={(v) => edit((d) => { d.products.farmTitle = v; })} />
+        <Field label="Heading when showing newest products" value={c.products.newTitle} max={160} onChange={(v) => edit((d) => { d.products.newTitle = v; })} />
       </Section>
 
       <Section title="4 · Garden and Farm photo panels" hint="The two large photos that lead to each side of the shop.">
@@ -344,13 +337,7 @@ export function HomeContentEditor({ initial }: { initial: HomeContent }) {
         </AddButton>
       </Section>
 
-      <Section title="7 · Product row" hint="Products come from the catalogue: the Bestsellers collection, or the newest products.">
-        <Field label="Heading when browsing Garden (Bestsellers collection)" value={c.products.gardenTitle} max={160} onChange={(v) => edit((d) => { d.products.gardenTitle = v; })} />
-        <Field label="Heading when browsing Farm (Bestsellers collection)" value={c.products.farmTitle} max={160} onChange={(v) => edit((d) => { d.products.farmTitle = v; })} />
-        <Field label="Heading when showing newest products" value={c.products.newTitle} max={160} onChange={(v) => edit((d) => { d.products.newTitle = v; })} />
-      </Section>
-
-      <Section title="8 · Our story band" hint="The dark photo band with the big year.">
+      <Section title="7 · Our story band" hint="The dark photo band with the big year.">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Small heading" value={c.heritage.title} max={160} onChange={(v) => edit((d) => { d.heritage.title = v; })} />
           <Field label="Big year" value={c.heritage.bigYear} max={12} onChange={(v) => edit((d) => { d.heritage.bigYear = v; })} />
@@ -381,7 +368,7 @@ export function HomeContentEditor({ initial }: { initial: HomeContent }) {
         <ImageField label="Framed photo" value={c.heritage.inset} onChange={(v) => edit((d) => { d.heritage.inset = v; })} alt={c.heritage.insetAlt} onAlt={(v) => edit((d) => { d.heritage.insetAlt = v; })} />
       </Section>
 
-      <Section title="9 · Field notes" hint="Short buying tips with a photo each. Remove all to hide the section.">
+      <Section title="8 · Field notes" hint="Short buying tips with a photo each. Remove all to hide the section.">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Heading" value={c.notes.title} max={160} onChange={(v) => edit((d) => { d.notes.title = v; })} />
           <Field label="Line under the heading" value={c.notes.intro} max={160} onChange={(v) => edit((d) => { d.notes.intro = v; })} />
@@ -416,7 +403,7 @@ export function HomeContentEditor({ initial }: { initial: HomeContent }) {
         </AddButton>
       </Section>
 
-      <Section title="10 · Ask us (contact band)" hint="WhatsApp and phone buttons appear when their numbers are set in Settings.">
+      <Section title="9 · Ask us (contact band)" hint="WhatsApp and phone buttons appear when their numbers are set in Settings.">
         <Field label="Small heading" value={c.ask.eyebrow} max={160} onChange={(v) => edit((d) => { d.ask.eyebrow = v; })} />
         <Field label="Headline" value={c.ask.headline} max={160} onChange={(v) => edit((d) => { d.ask.headline = v; })} />
         <Field label="Text" value={c.ask.body} multiline max={900} onChange={(v) => edit((d) => { d.ask.body = v; })} />

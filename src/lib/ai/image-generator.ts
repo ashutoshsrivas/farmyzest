@@ -22,14 +22,15 @@ import {
 import {
   getSignedUrl,
 } from "@aws-sdk/s3-request-presigner";
+import { S3_REGION, s3Config } from "@/lib/s3";
 
 const prisma = new PrismaClient();
 const NVIDIA_API_KEY = process.env.NVIDIA_API_KEY!;
-const AWS_REGION = process.env.S3_REGION || process.env.AWS_REGION || "ap-south-1";
+const AWS_REGION = S3_REGION;
 const S3_BUCKET = process.env.S3_BUCKET_NAME || "farmyzest-images";
 
 // AWS SDK v3
-const s3 = new S3Client({ region: AWS_REGION });
+const s3 = new S3Client(s3Config());
 
 function buildPrompt(
   name: string,

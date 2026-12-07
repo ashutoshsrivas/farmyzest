@@ -1,21 +1,20 @@
-import {
-  S3Client,
-  PutObjectCommand,
-  GetObjectCommand,
-} from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, type S3ClientConfig } from "@aws-sdk/client-s3";
 import { fromIni } from "@aws-sdk/credential-providers";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
-// The bucket's region can differ from the account's main region (SNS SMS uses
-// AWS_REGION), so S3 reads S3_REGION first.
-const S3_REGION = process.env.S3_REGION || process.env.AWS_REGION || "ap-south-1";
+// The photo bucket has its own region and key, separate from the account-wide
+// AWS_* settings other services (SNS SMS) use, so a bucket-only key can't
+// break them. Falls back to AWS_REGION / AWS_PROFILE / the default chain.
+export const S3_REGION = process.env.S3_REGION || process.env.AWS_REGION || "ap-south-1";
 
-const s3Client = new S3Client({
-  region: S3_REGION,
-  ...(process.env.AWS_PROFILE
-    ? { credentials: fromIni({ profile: process.env.AWS_PROFILE }) }
-    : {}),
-});
+export function s3Config(): S3ClientConfig {
+  const { S3_ACCESS_KEY_ID: accessKeyId, S3_SECRET_ACCESS_KEY: secretAccessKey, AWS_PROFILE } = process.env;
+  if (accessKeyId && secretAccessKey) return { region: S3_REGION, credentials: { accessKeyId, secretAccessKey } };
+  if (AWS_PROFILE) return { region: S3_REGION, credentials: fromIni({ profile: AWS_PROFILE }) };
+  return { region: S3_REGION };
+}
+
+const s3Client = new S3Client(s3Config());
 
 const BUCKET_NAME = process.env.S3_BUCKET_NAME || "farmyzest-images";
 

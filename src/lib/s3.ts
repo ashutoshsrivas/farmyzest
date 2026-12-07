@@ -6,8 +6,12 @@ import {
 import { fromIni } from "@aws-sdk/credential-providers";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
+// The bucket's region can differ from the account's main region (SNS SMS uses
+// AWS_REGION), so S3 reads S3_REGION first.
+const S3_REGION = process.env.S3_REGION || process.env.AWS_REGION || "ap-south-1";
+
 const s3Client = new S3Client({
-  region: process.env.AWS_REGION || "ap-south-1",
+  region: S3_REGION,
   ...(process.env.AWS_PROFILE
     ? { credentials: fromIni({ profile: process.env.AWS_PROFILE }) }
     : {}),
@@ -34,7 +38,7 @@ export async function uploadToS3({
   await s3Client.send(command);
 
   // Return public URL
-  return `https://${BUCKET_NAME}.s3.${process.env.AWS_REGION || "ap-south-1"}.amazonaws.com/${key}`;
+  return `https://${BUCKET_NAME}.s3.${S3_REGION}.amazonaws.com/${key}`;
 }
 
 export async function getPresignedUploadUrl({
@@ -56,5 +60,5 @@ export async function getPresignedUploadUrl({
 }
 
 export function getPublicUrl(key: string): string {
-  return `https://${BUCKET_NAME}.s3.${process.env.AWS_REGION || "ap-south-1"}.amazonaws.com/${key}`;
+  return `https://${BUCKET_NAME}.s3.${S3_REGION}.amazonaws.com/${key}`;
 }

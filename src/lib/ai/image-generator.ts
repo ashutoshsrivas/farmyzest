@@ -25,7 +25,7 @@ import {
 
 const prisma = new PrismaClient();
 const NVIDIA_API_KEY = process.env.NVIDIA_API_KEY!;
-const AWS_REGION = process.env.AWS_REGION || "ap-south-1";
+const AWS_REGION = process.env.S3_REGION || process.env.AWS_REGION || "ap-south-1";
 const S3_BUCKET = process.env.S3_BUCKET_NAME || "farmyzest-images";
 
 // AWS SDK v3

@@ -24,6 +24,11 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "*.s3.us-east-1.amazonaws.com",
       },
+      // Product photo bucket (farmyzest-images) lives in Sydney.
+      {
+        protocol: "https",
+        hostname: "*.s3.ap-southeast-2.amazonaws.com",
+      },
       // Stock placeholder imagery (category/department tiles, hero fallbacks)
       // is served from Unsplash. Without this the <Image> optimiser rejects the
       // host and the tile renders blank/grey even though the URL is valid.

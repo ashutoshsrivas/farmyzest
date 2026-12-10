@@ -26,6 +26,7 @@ import { ProductRail, type RailProduct } from "@/components/home/ProductRail";
 import { HeritageBand } from "@/components/home/HeritageBand";
 import { FieldNotes } from "@/components/home/FieldNotes";
 import { AskUs } from "@/components/home/AskUs";
+import { VideoHero } from "@/components/home/VideoHero";
 import { GardenScene, MEADOW } from "@/components/home/garden/GardenScene";
 import { getShopNeeds } from "@/lib/shop-needs";
 import { readStoreSettings } from "@/lib/store-settings";
@@ -288,8 +289,9 @@ async function DefaultHome() {
     readStoreSettings(),
     getHomeContent(),
   ]);
-  // Garden-walk decorations are on unless switched off in admin → Settings.
-  const garden = settings.homeGardenTheme !== false;
+  // What opens the page (admin → Settings → Top of the homepage). The old
+  // on/off garden switch only survives as "off → photos".
+  const hero = settings.homeHero ?? (settings.homeGardenTheme === false ? "photos" : "video");
 
   const [depts, rail] = await Promise.all([
     db.category.findMany({
@@ -331,7 +333,27 @@ async function DefaultHome() {
   const notes = content.notes.items.length ? <FieldNotes content={content.notes} /> : null;
   const ask = <AskUs contact={contact} content={content.ask} />;
 
-  if (!garden) {
+  if (hero === "video") {
+    return (
+      <>
+        <VideoHero content={content.hero} />
+        {needs.length > 0 && (
+          <div className="pt-16 md:pt-24">
+            <NeedRow needs={needs} title={content.shopByNeed.title} intro={content.shopByNeed.intro} />
+          </div>
+        )}
+        {products && <div className="pt-4 md:pt-8">{products}</div>}
+        <HeroSplit segment={segment} panels={content.panels} />
+        <div className="pt-16 md:pt-24">{mosaic}</div>
+        {sow}
+        {heritage}
+        {notes}
+        {ask}
+      </>
+    );
+  }
+
+  if (hero === "photos") {
     return (
       <>
         <HeroSplit segment={segment} panels={content.panels} />

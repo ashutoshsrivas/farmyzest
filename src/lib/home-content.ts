@@ -20,6 +20,12 @@ const href = z
   .trim()
   .max(400)
   .refine((v) => v === "" || v.startsWith("/") || /^https?:\/\//i.test(v), "Links must start with / or http(s)://");
+/** https:// video URL (MP4) or a /public path. */
+const video = z
+  .string()
+  .trim()
+  .max(600)
+  .refine((v) => v === "" || v.startsWith("/") || /^https:\/\//i.test(v), "Videos must be an https:// link or a /path");
 /** https:// image URL or a /public path. */
 const image = z
   .string()
@@ -47,6 +53,7 @@ const season = z.object({
 });
 
 export const homeContentSchema = z.object({
+  hero: z.object({ eyebrow: line, headline: line, body: para, video, poster: image, gardenCta: text(40), farmCta: text(40) }),
   landscape: z.object({ eyebrow: line, headline: line, gardenSign: text(24), farmSign: text(24) }),
   shopByNeed: z.object({ title: line, intro: line }),
   intro: z.object({ eyebrow: line, statement: para, linkLabel: text(60), linkHref: href, showStats: z.boolean() }),
@@ -80,6 +87,16 @@ export type HeroPanel = HomeContent["panels"]["garden"];
 // ── Defaults (current live wording) ────────────────────────────────────────
 
 export const DEFAULT_HOME_CONTENT: HomeContent = {
+  hero: {
+    eyebrow: "Nidhi Enterprises · Since 1962",
+    headline: "Everything that grows starts here.",
+    body: "Seeds, tools and machinery for gardens and farms.",
+    // Mixkit free stock clip: aerial view of crops being watered by sprinklers.
+    video: "https://assets.mixkit.co/videos/35854/35854-720.mp4",
+    poster: "https://assets.mixkit.co/videos/35854/35854-thumb-720-0.jpg",
+    gardenCta: "Shop Garden",
+    farmCta: "Shop Farm",
+  },
   landscape: {
     eyebrow: "",
     headline: "Everything that grows starts here.",

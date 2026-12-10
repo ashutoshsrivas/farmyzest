@@ -14,8 +14,11 @@ export interface StoreSettings {
   // Customer-facing WhatsApp number (digits with country code, e.g. 919876543210).
   // Empty = WhatsApp buttons are hidden on the storefront.
   whatsappNumber?: string;
-  // Homepage illustrated garden landscape with scroll parallax.
-  // Undefined = on; set false in admin → Settings to open with the photo hero.
+  // Homepage opening: "video" (farm video, default), "garden" (illustrated
+  // landscape with scroll parallax) or "photos" (Garden/Farm photo panels).
+  homeHero?: "video" | "garden" | "photos";
+  // Legacy switch from before homeHero: when homeHero is unset, false still
+  // means "photos"; anything else opens with the video.
   homeGardenTheme?: boolean;
   storeState?: string;
   // GST % to assume on the tax invoice for items with no tax slab assigned.

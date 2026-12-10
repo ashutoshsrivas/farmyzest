@@ -23,7 +23,7 @@ export default async function HomepageContentPage() {
       <p className="text-sm text-nate-grey-500 mb-8 max-w-3xl">
         Every heading, line of text, button and photo on the homepage, top to bottom. The photo cards under
         “Shop by need” are edited on <Link href="/admin/shop-by-need" className="underline">Shop by Need</Link>; the
-        departments, collections and products come from the catalogue. The garden landscape can be switched off in{" "}
+        departments, collections and products come from the catalogue. Choose what opens the page (video, garden illustration or photos) in{" "}
         <Link href="/admin/settings" className="underline">Settings</Link>.
       </p>
       <HomeContentEditor initial={content} />

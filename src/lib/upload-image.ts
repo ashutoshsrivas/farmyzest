@@ -62,3 +62,22 @@ export async function uploadProductImage(
 
   return publicUrl as string;
 }
+
+/**
+ * Upload a video as-is (no re-encoding) to S3 under `homepage/`. Returns the
+ * public URL. MP4 (H.264) plays everywhere; keep it short and small.
+ */
+export async function uploadVideo(file: File): Promise<string> {
+  const type = file.type || "video/mp4";
+  const ext = type === "video/webm" ? "webm" : "mp4";
+  const rand = Math.random().toString(36).slice(2, 8);
+  const key = `homepage/video-${Date.now()}-${rand}.${ext}`;
+
+  const presignRes = await fetch(`/api/upload/presign?key=${encodeURIComponent(key)}&type=${encodeURIComponent(type)}`);
+  if (!presignRes.ok) throw new Error("Could not get upload URL");
+  const { uploadUrl, publicUrl } = await presignRes.json();
+
+  const put = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": type }, body: file });
+  if (!put.ok) throw new Error(`Upload failed (${put.status})`);
+  return publicUrl as string;
+}

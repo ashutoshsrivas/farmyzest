@@ -17,6 +17,7 @@ interface StoreSettings {
   storePhone?: string;
   whatsappNumber?: string;
   homeGardenTheme?: boolean;
+  homeHero?: "video" | "garden" | "photos";
   storeState?: string;
   defaultGstRate?: number;
   interaktApiKey?: string;
@@ -91,6 +92,7 @@ const updateSettingsSchema = z.object({
   storeAddress: z.string().optional(),
   storePhone: z.string().optional(),
   whatsappNumber: z.string().optional(),
+  homeHero: z.preprocess(emptyToUndef, z.enum(["video", "garden", "photos"]).optional()),
   homeGardenTheme: z.preprocess(
     (v) => (v === "" || v == null ? undefined : v === true || v === "true"),
     z.boolean().optional()

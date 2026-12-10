@@ -2,8 +2,8 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowUp, ChevronDown, ImagePlus, Plus, Trash2 } from "lucide-react";
-import { uploadProductImage } from "@/lib/upload-image";
+import { ArrowDown, ArrowUp, ChevronDown, Film, ImagePlus, Plus, Trash2 } from "lucide-react";
+import { uploadProductImage, uploadVideo } from "@/lib/upload-image";
 import type { HomeContent, SowingSeason } from "@/lib/home-content";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -96,6 +96,59 @@ function ImageField({
         {err && <p className="text-xs text-red-600">{err}</p>}
       </div>
       <input ref={ref} type="file" accept="image/*" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
+    </div>
+  );
+}
+
+function VideoField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  async function upload(file?: File) {
+    if (!file) return;
+    if (file.size > 40 * 1024 * 1024) {
+      setErr("That video is over 40 MB. Use a shorter or more compressed clip (10–15 MB loads quickly).");
+      return;
+    }
+    setBusy(true);
+    setErr("");
+    try {
+      onChange(await uploadVideo(file));
+    } catch {
+      setErr("Upload failed. Check the S3 settings, or paste a video link instead.");
+    } finally {
+      setBusy(false);
+      if (ref.current) ref.current.value = "";
+    }
+  }
+  return (
+    <div className="grid gap-3 sm:grid-cols-[200px_1fr]">
+      <button
+        type="button"
+        onClick={() => ref.current?.click()}
+        className="relative aspect-video w-full overflow-hidden rounded-lg bg-nate-grey-100 text-nate-grey-400 hover:text-nate-grey-700"
+        aria-label="Upload video"
+      >
+        {value ? (
+          <video src={value} muted loop playsInline autoPlay className="h-full w-full object-cover" />
+        ) : (
+          <span className="flex h-full flex-col items-center justify-center gap-1 text-xs">
+            <Film className="h-5 w-5" /> Add video
+          </span>
+        )}
+        {busy && <span className="absolute inset-0 flex items-center justify-center bg-white/70 text-xs text-nate-grey-700">Uploading…</span>}
+      </button>
+      <div className="space-y-3">
+        <Field
+          label="Video"
+          value={value}
+          onChange={onChange}
+          mono
+          hint="Upload an MP4, or paste an https:// link to one. Landscape, 10–30 seconds, no sound needed; under 15 MB loads quickly."
+        />
+        {err && <p className="text-xs text-red-600">{err}</p>}
+      </div>
+      <input ref={ref} type="file" accept="video/mp4,video/webm" className="hidden" onChange={(e) => upload(e.target.files?.[0])} />
     </div>
   );
 }
@@ -206,12 +259,15 @@ export function HomeContentEditor({ initial }: { initial: HomeContent }) {
 
   return (
     <div className="space-y-4 pb-28">
-      <Section title="1 · Garden landscape (top of the page)" hint="Shown when the garden landscape is on in Settings." defaultOpen>
-        <Field label="Small line above the headline" value={c.landscape.eyebrow} max={160} onChange={(v) => edit((d) => { d.landscape.eyebrow = v; })} />
-        <Field label="Headline" value={c.landscape.headline} max={160} onChange={(v) => edit((d) => { d.landscape.headline = v; })} />
+      <Section title="1 · Video at the top" hint="Shown when Settings → Top of the homepage is set to Farm video (the default)." defaultOpen>
+        <VideoField value={c.hero.video} onChange={(v) => edit((d) => { d.hero.video = v; })} />
+        <ImageField label="Still image (shown while the video loads)" value={c.hero.poster} onChange={(v) => edit((d) => { d.hero.poster = v; })} />
+        <Field label="Small line above the headline" value={c.hero.eyebrow} max={160} onChange={(v) => edit((d) => { d.hero.eyebrow = v; })} hint="Leave empty to hide it." />
+        <Field label="Headline" value={c.hero.headline} max={160} onChange={(v) => edit((d) => { d.hero.headline = v; })} />
+        <Field label="Line under the headline" value={c.hero.body} multiline max={900} onChange={(v) => edit((d) => { d.hero.body = v; })} hint="Leave empty to hide it." />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Signpost: Garden board" value={c.landscape.gardenSign} max={24} onChange={(v) => edit((d) => { d.landscape.gardenSign = v; })} />
-          <Field label="Signpost: Farm board" value={c.landscape.farmSign} max={24} onChange={(v) => edit((d) => { d.landscape.farmSign = v; })} />
+          <Field label="Garden button" value={c.hero.gardenCta} max={40} onChange={(v) => edit((d) => { d.hero.gardenCta = v; })} hint="Leave empty to hide it." />
+          <Field label="Farm button" value={c.hero.farmCta} max={40} onChange={(v) => edit((d) => { d.hero.farmCta = v; })} hint="Leave empty to hide it." />
         </div>
       </Section>
 
@@ -409,6 +465,15 @@ export function HomeContentEditor({ initial }: { initial: HomeContent }) {
         <Field label="Text" value={c.ask.body} multiline max={900} onChange={(v) => edit((d) => { d.ask.body = v; })} />
         <Field label="Contact page button text" value={c.ask.contactLabel} max={60} onChange={(v) => edit((d) => { d.ask.contactLabel = v; })} />
         <ImageField label="Background photo" value={c.ask.image} onChange={(v) => edit((d) => { d.ask.image = v; })} alt={c.ask.imageAlt} onAlt={(v) => edit((d) => { d.ask.imageAlt = v; })} />
+      </Section>
+
+      <Section title="Garden illustration (alternative top)" hint="Shown only when Settings → Top of the homepage is set to Garden illustration.">
+        <Field label="Small line above the headline" value={c.landscape.eyebrow} max={160} onChange={(v) => edit((d) => { d.landscape.eyebrow = v; })} />
+        <Field label="Headline" value={c.landscape.headline} max={160} onChange={(v) => edit((d) => { d.landscape.headline = v; })} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Signpost: Garden board" value={c.landscape.gardenSign} max={24} onChange={(v) => edit((d) => { d.landscape.gardenSign = v; })} />
+          <Field label="Signpost: Farm board" value={c.landscape.farmSign} max={24} onChange={(v) => edit((d) => { d.landscape.farmSign = v; })} />
+        </div>
       </Section>
 
       {/* Save bar */}

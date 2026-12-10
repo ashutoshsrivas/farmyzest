@@ -9,6 +9,7 @@ interface StoreConfig {
   storePhone?: string;
   whatsappNumber?: string;
   homeGardenTheme?: boolean;
+  homeHero?: "video" | "garden" | "photos";
   storeState?: string;
   defaultGstRate?: string;
   smtpHost?: string;
@@ -249,31 +250,42 @@ export function SettingsForm() {
       {/* Storefront look */}
       <div className="bg-white rounded-xl p-6 space-y-4">
         <h2 className="text-lg font-medium text-nate-grey-800">Storefront</h2>
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm font-medium text-nate-grey-800">Garden landscape on the homepage</p>
-            <p className="text-xs text-nate-grey-400 mt-0.5">
-              Opens the homepage with an illustrated garden scene that moves in layers as you scroll. Turn off to
-              open with the Garden/Farm photos instead. Takes effect immediately after saving.
-            </p>
+        <fieldset>
+          <legend className="text-sm font-medium text-nate-grey-800">Top of the homepage</legend>
+          <p className="text-xs text-nate-grey-400 mt-0.5">
+            What visitors see first. The video, headline and buttons are edited in Homepage Content. Takes effect
+            immediately after saving.
+          </p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-3">
+            {([
+              ["video", "Farm video", "Full-screen looping video with the headline."],
+              ["garden", "Garden illustration", "Drawn landscape that moves in layers as you scroll."],
+              ["photos", "Garden & Farm photos", "Two large photo panels, one for each side of the shop."],
+            ] as const).map(([value, label, hint]) => {
+              const current = form.homeHero ?? (form.homeGardenTheme === false ? "photos" : "video");
+              const on = current === value;
+              return (
+                <label
+                  key={value}
+                  className={`cursor-pointer rounded-lg border p-3 transition-colors ${
+                    on ? "border-nate-grey-900 bg-nate-grey-50" : "border-nate-grey-200 hover:bg-nate-grey-50"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="homeHero"
+                    value={value}
+                    checked={on}
+                    onChange={() => setForm((prev) => ({ ...prev, homeHero: value }))}
+                    className="sr-only"
+                  />
+                  <span className="block text-sm font-medium text-nate-grey-800">{label}</span>
+                  <span className="mt-0.5 block text-xs text-nate-grey-400">{hint}</span>
+                </label>
+              );
+            })}
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={form.homeGardenTheme !== false}
-            aria-label="Garden landscape on the homepage"
-            onClick={() => setForm((prev) => ({ ...prev, homeGardenTheme: !(prev.homeGardenTheme !== false) }))}
-            className={`relative w-11 h-6 rounded-full transition-colors shrink-0 ml-4 ${
-              form.homeGardenTheme !== false ? "bg-accent" : "bg-nate-grey-300"
-            }`}
-          >
-            <span
-              className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${
-                form.homeGardenTheme !== false ? "translate-x-5" : "translate-x-0"
-              }`}
-            />
-          </button>
-        </div>
+        </fieldset>
       </div>
 
       {/* Checkout / Payments */}

@@ -10,6 +10,18 @@ const nextConfig: NextConfig = {
   // recurring partial-`.next` type/manifest build errors). Runtime leaves the
   // env unset, so it serves from ".next" as usual.
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  // One canonical address: www → apex, so logins and carts (cookies are per
+  // host) and search results don't split across two hosts.
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.farmyzest.com" }],
+        destination: "https://farmyzest.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {

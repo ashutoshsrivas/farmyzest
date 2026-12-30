@@ -54,6 +54,7 @@ const season = z.object({
 
 export const homeContentSchema = z.object({
   hero: z.object({ eyebrow: line, headline: line, body: para, video, poster: image, gardenCta: text(40), farmCta: text(40) }),
+  comingSoon: z.object({ eyebrow: line, headline: line, body: para }),
   landscape: z.object({ eyebrow: line, headline: line, gardenSign: text(24), farmSign: text(24) }),
   shopByNeed: z.object({ title: line, intro: line }),
   intro: z.object({ eyebrow: line, statement: para, linkLabel: text(60), linkHref: href, showStats: z.boolean() }),
@@ -96,6 +97,11 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
     poster: "https://assets.mixkit.co/videos/35854/35854-thumb-720-0.jpg",
     gardenCta: "Shop Garden",
     farmCta: "Shop Farm",
+  },
+  comingSoon: {
+    eyebrow: "Nidhi Enterprises · Since 1962",
+    headline: "Coming soon.",
+    body: "Our online store is almost ready. Seeds, tools and machinery for gardens and farms, all in one place.",
   },
   landscape: {
     eyebrow: "",

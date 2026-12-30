@@ -2,11 +2,15 @@ export const dynamic = "force-dynamic";
 
 import { MetadataRoute } from "next";
 import { db } from "@/lib/db";
+import { isComingSoon } from "@/lib/coming-soon";
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? "https://farmyzest.com";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date().toISOString();
+
+  // Before launch every other page shows Coming soon.
+  if (await isComingSoon()) return [{ url: BASE_URL, lastModified: now, changeFrequency: "daily", priority: 1.0 }];
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: BASE_URL, lastModified: now, changeFrequency: "daily", priority: 1.0 },

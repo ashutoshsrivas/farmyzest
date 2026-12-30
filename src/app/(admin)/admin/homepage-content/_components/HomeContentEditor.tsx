@@ -467,6 +467,12 @@ export function HomeContentEditor({ initial }: { initial: HomeContent }) {
         <ImageField label="Background photo" value={c.ask.image} onChange={(v) => edit((d) => { d.ask.image = v; })} alt={c.ask.imageAlt} onAlt={(v) => edit((d) => { d.ask.imageAlt = v; })} />
       </Section>
 
+      <Section title="Coming soon page" hint="Shown to visitors while Settings → Website status is Coming soon. Uses the video from section 1.">
+        <Field label="Small line above the headline" value={c.comingSoon.eyebrow} max={160} onChange={(v) => edit((d) => { d.comingSoon.eyebrow = v; })} hint="Leave empty to hide it." />
+        <Field label="Headline" value={c.comingSoon.headline} max={160} onChange={(v) => edit((d) => { d.comingSoon.headline = v; })} />
+        <Field label="Message" value={c.comingSoon.body} multiline max={900} onChange={(v) => edit((d) => { d.comingSoon.body = v; })} hint="Leave empty to hide it." />
+      </Section>
+
       <Section title="Garden illustration (alternative top)" hint="Shown only when Settings → Top of the homepage is set to Garden illustration.">
         <Field label="Small line above the headline" value={c.landscape.eyebrow} max={160} onChange={(v) => edit((d) => { d.landscape.eyebrow = v; })} />
         <Field label="Headline" value={c.landscape.headline} max={160} onChange={(v) => edit((d) => { d.landscape.headline = v; })} />

@@ -14,6 +14,9 @@ export interface StoreSettings {
   // Customer-facing WhatsApp number (digits with country code, e.g. 919876543210).
   // Empty = WhatsApp buttons are hidden on the storefront.
   whatsappNumber?: string;
+  // Storefront hidden behind the Coming soon page (see lib/coming-soon.ts).
+  // Undefined = live.
+  comingSoon?: boolean;
   // Homepage opening: "video" (farm video, default), "garden" (illustrated
   // landscape with scroll parallax) or "photos" (Garden/Farm photo panels).
   homeHero?: "video" | "garden" | "photos";

@@ -44,7 +44,8 @@ Next.js **16.2.6** App Router (`output: "standalone"`), React 19, TypeScript, Ta
 
 - NextAuth config: `src/lib/auth.ts`. JWT sessions. Two providers: **Credentials** (bcrypt password) and **email OTP** (`src/lib/otp.ts`, consumed once in `authorize`).
 - Roles (`enum Role`): `CUSTOMER`, `ADMIN`, `POS_STAFF`, `RESELLER`.
-- **There is no `middleware.ts`.** Section access is gated in each route group's `layout.tsx` (`(admin)/admin/layout.tsx`, `(pos)/layout.tsx`), which re-checks the role **against the DB, not just the JWT**, so grants/revokes take effect on next navigation. Follow this pattern for new protected sections.
+- **Coming soon mode:** `src/proxy.ts` (Next 16's middleware) shows `/coming-soon` in place of every storefront page while `comingSoon` is on in store settings (admin → Settings → Website status); signed-in ADMIN/POS_STAFF still see the shop. Logic in `src/lib/coming-soon.ts`.
+- Role checks do **not** live in the proxy. Section access is gated in each route group's `layout.tsx` (`(admin)/admin/layout.tsx`, `(pos)/layout.tsx`), which re-checks the role **against the DB, not just the JWT**, so grants/revokes take effect on next navigation. Follow this pattern for new protected sections.
 
 ### Data layer
 

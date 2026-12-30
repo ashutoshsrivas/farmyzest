@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
+import { canPreviewStore, isComingSoon } from "@/lib/coming-soon";
 import { db } from "@/lib/db";
 import { rateLimit, callerIp } from "@/lib/rate-limit";
 import { getWalletForUser, debitWallet } from "@/lib/wallet";
@@ -83,6 +84,11 @@ export async function POST(req: NextRequest) {
       { error: "Too many requests. Please wait a minute and try again." },
       { status: 429, headers: { "Retry-After": String(Math.ceil((rl.resetAt - Date.now()) / 1000)) } }
     );
+  }
+
+  // The proxy hides checkout before launch; this stops direct API orders too.
+  if ((await isComingSoon()) && !(await canPreviewStore((await auth())?.user?.id))) {
+    return NextResponse.json({ error: "Our online store isn't open yet." }, { status: 403 });
   }
 
   let body: unknown;

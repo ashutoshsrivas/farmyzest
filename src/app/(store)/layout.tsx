@@ -8,6 +8,8 @@ import { SegmentProvider } from "@/components/segment/SegmentProvider";
 import { getQuickNav } from "@/lib/segment-server";
 import { parseSegment, SEGMENT_COOKIE } from "@/lib/segment";
 import { getStoreContact } from "@/lib/contact";
+import { isComingSoon } from "@/lib/coming-soon";
+import Link from "next/link";
 
 // Render the storefront dynamically (per request) instead of prerendering at
 // build time. The build runs on a CI runner with no access to the private RDS,
@@ -98,7 +100,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   // on the client so switching is instant.
   const jar = await cookies();
   const segmentCookie = jar.get(SEGMENT_COOKIE)?.value;
-  const [quickNav, contact] = await Promise.all([getQuickNav(), getStoreContact()]);
+  const [quickNav, contact, comingSoon] = await Promise.all([getQuickNav(), getStoreContact(), isComingSoon()]);
 
   return (
     <SegmentProvider
@@ -117,6 +119,13 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <main className="flex-1">{children}</main>
       <Footer1 collections={collections} quickNav={quickNav} contact={contact} />
       <CartDrawer />
+      {/* Before launch only signed-in staff get past the proxy to this layout. */}
+      {comingSoon && (
+        <p className="fixed inset-x-0 bottom-4 z-30 mx-auto w-fit max-w-[calc(100%-2rem)] rounded-full bg-charcoal px-5 py-2.5 text-center text-[13px] text-bone shadow-lg">
+          Staff preview. Visitors see Coming soon.{" "}
+          <Link href="/admin/settings" className="underline underline-offset-2">Make it live</Link>
+        </p>
+      )}
       <SiteAnalytics />
     </SegmentProvider>
   );

@@ -34,6 +34,9 @@ export function SettingsForm() {
       .then((r) => r.json())
       .then((data) => {
         if (data && typeof data === "object") {
+          // Website status saves on its own (StoreStatusCard). Left in here, a
+          // later "Save Settings" would quietly undo it.
+          delete data.comingSoon;
           setForm(data);
         }
         setLoaded(true);

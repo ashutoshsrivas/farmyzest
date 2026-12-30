@@ -40,6 +40,10 @@ set +a
 # Fixed for this box; not carried in the env files.
 export PORT=3000 HOSTNAME=0.0.0.0
 
+# Public address for NextAuth. Without it, NextAuth builds its URLs from
+# HOSTNAME above (https://0.0.0.0:3000). An AUTH_URL in the env files wins.
+export AUTH_URL="${AUTH_URL:-https://farmyzest.com}"
+
 # The launch command differs from the old `npm start`, so delete + start
 # (not restart). pm2 save persists the process list across reboots.
 pm2 delete farmyzest >/dev/null 2>&1 || true
